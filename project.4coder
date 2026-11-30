@@ -1,61 +1,86 @@
-version(1);
-
+version(2);
 project_name = "Nameless Engine";
 
 patterns = {
-	"*.c",
-	"*.cpp",
-	"*.ds",
-	"*.h",
-	"*.bat",
-	"*.sh",
-	"*.4coder",
-	"*.mdesk",
-	"*.md",
-	"*.glsl",
+"*.c",
+"*.cpp",
+"*.ds",
+"*.h",
+"*.bat",
+"*.sh",
+"*.4coder",
+"*.mdesk",
+"*.md",
+"*.glsl",
 };
-
 blacklist_patterns = {
-	".*",
+".*~",
 };
 
-paths = 
-{
-	{.path = ".", .recursive = false, .relative = true },
-	{.path = "src", .recursive = true, .relative = true },
+load_paths = {
+.linux = {
+{ .path = ".", .recursive = true, .relative = true, },
+},
 };
 
-load_paths = 
-{
-	.win = paths,
-	.linux = paths,
+commands = {
+.build_w3 = {
+.linux = "./build.sh week3 debug",
+.out = "*compilation*",
+.footer_panel = true,
+.save_dirty_files = true,
+.cursor_at_end = false,
+},
+.run_w3 = {
+.linux = "./run.sh week3",
+.out = "*compilation*",
+.footer_panel = true,
+.save_dirty_files = true,
+.cursor_at_end = false,
+},
+.build_w4 = {
+.linux = "./build.sh week4 debug",
+.out = "*compilation*",
+.footer_panel = true,
+.save_dirty_files = true,
+.cursor_at_end = false,
+},
+.run_w4 = {
+.linux = "./run.sh week4",
+.out = "*compilation*",
+.footer_panel = true,
+.save_dirty_files = true,
+.cursor_at_end = false,
+},
+.build_scratch = {
+.linux = "./build.sh scratch debug",
+.out = "*compilation*",
+.footer_panel = true,
+.save_dirty_files = true,
+.cursor_at_end = false,
+},
+.run_scratch = {
+.linux = "./run.sh scratch",
+.out = "*compilation*",
+.footer_panel = true,
+.save_dirty_files = true,
+.cursor_at_end = false,
+},
 };
 
-command_list = {
-	{
-		.name = "build",
-		.out = "*compilation*",
-		.footer_panel = true,
-		.save_dirty_files = true,
-		.cursor_at_end = false,
-		.cmd = {
-			{ "build.bat", .os = "win" },
-			{ "./build.sh week1 debug", .os = "linux"}, 
-		},
-	},
-	
-	{
-		.name = "run",
-		.out = "*compilation*",
-		.footer_panel = true,
-		.save_dirty_files = true,
-		.cursor_at_end = false,
-		.cmd = {
-			{ "run.bat", .os = "win" },
-			{ "./run.sh", .os = "linux" },
-		},
-	},
+fkey_command = {
+.F1 = "build_w4",
+.F2 = "build_scratch",
+.F3 = "run_w4",
+.F4 = "run_scratch",
 };
 
-fkey_command[1] = "build";
-fkey_command[3] = "run";
+
+/*
+fkey_command_override = {
+.F1 = {
+},
+.F2 = {
+},
+};
+*/

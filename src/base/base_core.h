@@ -382,12 +382,12 @@ typedef double              F64;
 typedef union U128 U128;
 union U128
 {
-    U8  u8[16];
-    U16 u16[8];
-    U32 u32[4];
-    U64 u64[2];
-    F32 f32[4];
-    F64 f64[2];
+  U8  u8[16];
+  U16 u16[8];
+  U32 u32[4];
+  U64 u64[2];
+  F32 f32[4];
+  F64 f64[2];
 };
 
 typedef union U256 U256;
@@ -484,7 +484,7 @@ typedef enum OperatingSystem
 	OperatingSystem_Windows,
 	OperatingSystem_Linux,
 	OperatingSystem_Mac,
-
+  
 	OperatingSystem_COUNT,
 #if OS_WINDOWS
 	OperatingSystem_CURRENT = OperatingSystem_Windows,
@@ -689,6 +689,33 @@ global const U64 bit64 = (1ull<<63);
 
 
 
+//~ Directions
+
+typedef enum Dir2
+{
+  Dir2_Invalid = -1,
+  Dir2_Left,
+  Dir2_Right,
+  Dir2_Up,
+  Dir2_Down,
+  Dir2_COUNT
+}
+Dir2;
+
+typedef enum Dir3
+{
+  Dir3_Invalid = -1,
+  Dir3_Left,
+  Dir3_Right,
+  Dir3_Forward,
+  Dir3_Backward,
+  Dir3_Up,
+  Dir3_Down,
+  Dir3_COUNT
+}
+Dir3;
+
+
 // Time Types
 typedef enum WeekDay
 {
@@ -699,7 +726,7 @@ typedef enum WeekDay
 	WeekDay_Fri,
 	WeekDay_Sat,
 	WeekDay_Sun,
-
+  
 	WeekDay_COUNT,
 } WeekDay;
 
@@ -718,7 +745,7 @@ typedef enum Month
 	Month_Oct,
 	Month_Nov,
 	Month_Dec,
-
+  
 	Month_COUNT,
 } Month;
 

@@ -78,15 +78,15 @@ cmd_line_from_string_list(Arena *arena, String8List arguments)
 	parsed.exe_name = arguments.first->string;
 	parsed.option_table_size = 64;
 	parsed.option_table = push_array(arena, CmdLineOpt *, parsed.option_table_size);
-
+  
 	// parse options / inputs
 	B32 after_passthrough_option = 0;
 	B32 first_passthrough = 1;
 	for (String8Node *node = arguments.first->next, *next = 0; node != 0; node = next)
 	{
 		next = node->next;
-
-
+    
+    
 		// look at --, - at the start of an argument to determine if it's a flag option.
 		// all arguments after a single "--" (with no trailing string) on the command line),
 		// will be considered as passthrough input strings.
@@ -113,8 +113,8 @@ cmd_line_from_string_list(Arena *arena, String8List arguments)
 				is_option = 0;
 			}
 		}
-
-
+    
+    
 		// string is option
 		if(is_option)
 		{
@@ -124,13 +124,13 @@ cmd_line_from_string_list(Arena *arena, String8List arguments)
 			U64 value_signifier_position2 = str8_find_needle(option_name, 0, str8_lit("="), 0);
 			U64 value_signifier_position  = Min(value_signifier_position1, value_signifier_position2);
 			String8 value_portion_this_string = str8_skip(option_name, value_signifier_position + 1);
-
+      
 			if (value_signifier_position < option_name.size)
 			{
 				has_values = 1;
 			}
 			option_name = str8_prefix(option_name, value_signifier_position);
-
+      
 			String8List values = {0};
 			if (has_values)
 			{
@@ -149,18 +149,18 @@ cmd_line_from_string_list(Arena *arena, String8List arguments)
 						str8_list_push(arena, &values, sub_val->string);
 					}
 					if (
-						(!str8_match(str8_postfix(n->string, 1), str8_lit(","), 0)) &&
-						(n != node || value_portion_this_string.size != 0))
+              (!str8_match(str8_postfix(n->string, 1), str8_lit(","), 0)) &&
+              (n != node || value_portion_this_string.size != 0))
 					{
 						break;
 					}
 				}
 			}
-
+      
 			// store
 			cmd_line_insert_opt(arena, &parsed, option_name, values);
 		}
-
+    
 		// default path - treat as a passthrough input
 		else if(!str8_match(node->string, str8_lit("--"), 0) || !first_passthrough)
 		{
@@ -168,7 +168,7 @@ cmd_line_from_string_list(Arena *arena, String8List arguments)
 			first_passthrough = 0;
 		}
 	}
-
+  
 	parsed.argc = arguments.node_count;
 	parsed.argv = push_array(arena, char *, parsed.argc);
 	{
@@ -179,7 +179,7 @@ cmd_line_from_string_list(Arena *arena, String8List arguments)
 			idx += 1;
 		}
 	}
-
+  
 	return parsed;
 }
 
@@ -198,7 +198,7 @@ cmd_line_strings(CmdLine *cmd_line, String8 name)
 	{
 		result = var->value_strings;
 	}
-
+  
 	return result;
 }
 
@@ -211,7 +211,7 @@ cmd_line_string(CmdLine *cmd_line, String8 name)
 	{
 		result = var->value_string;
 	}
-
+  
 	return result;
 }
 

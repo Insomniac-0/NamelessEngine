@@ -2,7 +2,6 @@
 #define BASE_MATH_H
 
 
-
 // Constants
 
 #define PiF32                       (3.1415926535897f)
@@ -23,16 +22,21 @@ union Vec2F32
 		F32 x;
 		F32 y;
 	};
+  struct
+  {
+    F32 s;
+    F32 t;
+  };
 	F32 v[2];
-
+  
 	/* #if LANG_CPP */
 	/* 	inline F32 &operator[](S32 index) { return v[index]; } */
 	/* 	inline const F32 &operator[](S32 index) const { return v[index]; } */
-
+  
 	/* 	inline Vec2F32 &operator*=(F32 a); */
 	/* 	inline Vec2F32 &operator+=(Vec2F32 a); */
 	/* #endif */
-
+  
 };
 
 typedef union Vec2S64 Vec2S64;
@@ -96,10 +100,10 @@ union Vec3F32
 	{
 		F32 _x0;
 		Vec2F32 yz;
-
+    
 	};
 	F32 v[3];
-
+  
 	/* #if LANG_CPP */
 	/* 	inline F32 &operator[](S32 index) { return v[index]; } */
 	/* 	inline const F32 &operator[](S32 index) const { return v[index]; } */
@@ -152,7 +156,7 @@ union Vec4F32
 		F32 _x0;
 		Vec3F32 yzw;
 	};
-
+  
 	F32 v[4];
 };
 
@@ -391,6 +395,7 @@ union Range2F32
 #define RadFromTurnsF32(v)	((v) * (2*PiF32))
 #define TurnsFromRadF32(v)	((v) / (2*PiF32))
 #define TurnsFromDegF32(v)  ((v) / (360.0f))
+#define RadFromDegF32(v)    (RadFromTurnsF32(TurnsFromDegF32(v)))
 
 #define SqrtF32(v)		sqrtf(v)
 
@@ -420,10 +425,11 @@ union Range2F32
 #define SQUARE(x) ((x) * (x))
 
 
-
-internal inline F32 InvSqrtF32(F32 value);
-
 internal F32 Mix1F32(F32 a, F32 b, F32 t);
+
+//~ Inline Funcions
+internal inline F32 InvSqrtF32(F32 value);
+internal inline F32 AbsF32(F32 f);
 
 //~ Vector Ops
 
@@ -520,11 +526,28 @@ internal U32 dim_1u32(Range1U32 r);
 internal Range1U64 range_1u64(U64 min, U64 max);
 internal U64 dim_1u64(Range1U64 r);
 
-
 #define r1u8(min, max)	range_1u8((min), (max))
 #define r1u16(min, max) range_1u16((min), (max))
 #define r1u32(min, max) range_1u32((min), (max))
 #define r1u64(min, max) range_1u64((min), (max))
+
+
+//- @Range1F32 
+internal Range1F32 R1F32(F32 min, F32 max);
+internal F32       Dim1F32(Range1F32 r);
+internal F32       Center1F32(Range1F32 r);
+internal B32       Contains1F32(Range1F32 r, F32 v);
+
+//- @Range2F32 
+internal Range2F32 R2F32(Vec2F32 min, Vec2F32 max);
+internal Vec2F32   Dim2F32(Range2F32 r);
+internal Vec2F32   Center2F32(Range2F32 r);
+internal B32       Contains2F32(Range2F32 r, Vec2F32 v);
+internal Range2F32 Shift2F32(Range2F32 r, Vec2F32 v);
+internal Range2F32 Pad2F32(Range2F32 r, F32 p);
+
+#define R2F32P(x0 ,y0, x1, y1) R2F32(V2F32((x0), (y0)), V2F32((x1), (y1)))
+#define R2F32Rect(x, y, w, h) R2F32P((x), (y), ((x)+(w)), ((y)+(h)))  
 
 
 // Color Operations TODO(seppo) Impl:

@@ -10,7 +10,7 @@ global B32 global_async_exit = 0;
 thread_static B32 is_async_thread = 0;
 
 
-// NOTE(insomniac): defined by target
+// NOTE(Seppo): defined by target
 internal void entry_point(CmdLine *cmdline);
 
 
@@ -18,24 +18,29 @@ internal void main_thread_base_entry_point(int arguments_count, char **arguments
 {
 	//ThreadNameF("main_thread");
 	Temp scratch = scratch_begin(0, 0);
-
+  
 	//- insomniac: set up async thread group info
 	async_tick_start_cond_var = cond_var_alloc();
 	async_tick_start_mutex = mutex_alloc();
 	async_tick_stop_mutex = mutex_alloc();
-
-
-	//- insomniac: setup spall
-	#if PROFILE_SPALL
-	// TODO(insomniac): integrate spall
-	#endif
-
-	//- insomniac: setup tracy 
-	#if PROFILE_TRACY
-	// TODO(insomniac): integrate tracy
-	#endif
-
-	//- [insomniac]: parse command line
+  
+  
+  
+#if !defined(BUILD_TITLE)
+#define BUILD_TITLE "No Title"
+#endif
+  
+	//~ Seppo: setup spall
+#if PROFILE_SPALL
+	// TODO(Seppo): integrate spall
+#endif
+  
+	//~ Seppo: setup tracy 
+#if PROFILE_TRACY
+	// TODO(Seppo): integrate tracy
+#endif
+  
+	//- [Seppo]: parse command line
 	String8List command_line_argument_strings = {0};
 	{
 		for EachIndex(idx, arguments_count)
@@ -43,49 +48,49 @@ internal void main_thread_base_entry_point(int arguments_count, char **arguments
 			str8_list_push(scratch.arena, &command_line_argument_strings, str8_cstring(arguments[idx]));
 		}
 	}
-
+  
 	CmdLine cmdline = cmd_line_from_string_list(scratch.arena, command_line_argument_strings);
-
-
-//- [insomniac]: begin captures
+  
+  
+  //- Seppo: begin captures
 	B32 capture = cmd_line_has_flag(&cmdline, str8_lit("capture"));
 	if (capture)
 	{
 		ProfBeginCapture(arguments[0]);
 		ProfMsg(BUILD_TITLE);
 	}
-
+  
 	// Auto Init Layers
 	//- theese for now
-
+  
 #if defined(SOCKET_H) && !defined(SOCKET_INIT_MANUAL)
 	sock_init();
 #endif
-
+  
 #if defined(HTTP_H) && !defined(HTTP_INIT_MANUAL)
 	http_init();
 #endif
-
+  
 #if defined(FILE_STREAM_H) && !defined(FS_INIT_MANUAL)
 	fs_init();
 #endif
-
+  
 #if defined(WINDOW_MANAGER_H) && !defined(WM_INIT_MANUAL)
 	wm_init();
 #endif
-
+  
 #if defined(RENDER_CORE_H) && !defined(R_INIT_MANUAL)
 	r_init(&cmdline);
 #endif
-
-
+  
+  
 	// launch async threads
-	#if NEED_ASYNC
+#if NEED_ASYNC
 	Thread *async_threads = 0;
 	U64 lane_broadcast_val = 0;
 	{
 		U64 num_main_threads = 2;
-
+    
 		U64 num_async_threads = get_system_info()->logical_processor_count;
 		U64 num_main_threads_clamped = Min(num_async_threads, num_main_threads);
 		num_async_threads -= num_main_threads_clamped;
@@ -94,13 +99,13 @@ internal void main_thread_base_entry_point(int arguments_count, char **arguments
 		{
 			try_u64_from_str8_c_rules(num_async_threads_string, &num_async_threads);
 		}
-
-
-
+    
+    
+    
 		num_async_threads = Max(1, num_async_threads);
-
+    
 		fprintf(stderr, "num_async_threads = %lu\n", num_async_threads);
-
+    
 		Barrier barrier = barrier_alloc(num_async_threads);
 		LaneContext *lane_ctxs = push_array(scratch.arena, LaneContext, num_async_threads);
 		async_threads_count = num_async_threads;
@@ -111,16 +116,16 @@ internal void main_thread_base_entry_point(int arguments_count, char **arguments
 			lane_ctxs[idx].lane_count = async_threads_count;
 			lane_ctxs[idx].barrier = barrier;
 			lane_ctxs[idx].broadcast_memory = &lane_broadcast_val;
-
+      
 			async_threads[idx] = thread_launch(async_thread_entry_point, &lane_ctxs[idx]);
 		}
 	}
-	#endif
+#endif
 	
 	entry_point(&cmdline);
-
+  
 	// join
-	#if NEED_ASYNC
+#if NEED_ASYNC
 	atomic_u32_inc_eval(&global_async_exit);
 	atomic_u32_inc_eval(&async_loop_again);
 	cond_var_broadcast(async_tick_start_cond_var);
@@ -128,13 +133,13 @@ internal void main_thread_base_entry_point(int arguments_count, char **arguments
 	{
 		thread_join(async_threads[idx], max_U64);
 	}
-	#endif
-
+#endif
+  
 	if (capture)
 	{
 		ProfEndCapture();
 	}
-
+  
 	scratch_end(scratch);
 }
 
@@ -160,11 +165,11 @@ update(void)
 {
 	ProfTick(0);
 	atomic_u64_inc_eval(&global_update_tick_idx);
-
+  
 #if defined(FONT_CACHE_H)
 	fnt_frame();
 #endif
-
+  
 #if OS_FEATURE_GRAPHICAL
 	B32 result = frame();
 #else
@@ -178,7 +183,7 @@ async_thread_entry_point(void *params)
 {
 	LaneContext lctx = *(LaneContext *)params;
 	lane_ctx(lctx);
-
+  
 	is_async_thread = 1;
 	//ThreadNameF("async_thread_%I64u", lane_idx());
 	for(;;)
@@ -189,35 +194,35 @@ async_thread_entry_point(void *params)
 			{
 				MutexScope(async_tick_start_mutex) cond_var_wait(async_tick_start_cond_var, async_tick_start_mutex, now_time_us()+1000000);
 			}
-
+      
 			atomic_u32_eval_assign(&async_loop_again, 0);
 			atomic_u32_eval_assign(&async_loop_again_high_priority, 0);
 		}
 		lane_sync();
-
+    
 		ProfScope("async tick")
 		{
-
+      
 #if defined(FILE_STREAM_H)
 			fs_async_tick();
 #endif
-
+      
 #if defined(SOCKET_H)
 			sock_async_tick();
 #endif
-
+      
 #if defined(HTTP_H)
 			http_async_tick();
 #endif
 		}
-
+    
 		lane_sync();
 		B32 need_exit = 0;
 		if (lane_idx() == 0)
 		{
 			need_exit = atomic_u32_eval(&global_async_exit);
 		}
-	
+    
 		lane_sync_u64(&need_exit, 0);
 		if(need_exit)
 		{

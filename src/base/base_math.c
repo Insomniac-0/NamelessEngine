@@ -1,17 +1,29 @@
-internal inline F32
-InvSqrtF32(F32 value)
-{
-	F32 result;
 
-	result = 1.0f/SqrtF32(value);
-
-	return result;
-}
 
 internal F32
 Mix1F32(F32 a, F32 b, F32 t)
 {
 	return a*(1-t) + b*t;
+}
+
+
+
+//~ Inline Funcions
+internal inline F32
+InvSqrtF32(F32 v)
+{
+	F32 result = 0;;
+	result = 1.0f/SqrtF32(v);
+	return result;
+}
+
+internal inline F32
+AbsF32(F32 f)
+{
+  union {U32 u; F32 f;} x;
+  x.f = f;
+  x.u = x.u & ~sign32;
+  return x.f;
 }
 
 
@@ -22,10 +34,10 @@ internal Vec2F32
 V2F32(F32 x, F32 y)
 {
 	Vec2F32 result;
-
+  
 	result.x = x;
 	result.y = y;
-
+  
 	return result;
 }
 
@@ -33,10 +45,10 @@ internal Vec2F32
 Add2F32(Vec2F32 a, Vec2F32 b)
 {
 	Vec2F32 result;
-
+  
 	result.x = a.x + b.x;
 	result.y = a.y + b.y;
-
+  
 	return result;
 }
 
@@ -45,10 +57,10 @@ internal Vec2F32
 Sub2F32(Vec2F32 a, Vec2F32 b)
 {
 	Vec2F32 result;
-
+  
 	result.x = a.x - b.x;
 	result.y = a.y - b.y;
-
+  
 	return result;
 }
 
@@ -58,10 +70,10 @@ internal Vec2F32
 Mul2F32(Vec2F32 a, Vec2F32 b)
 {
 	Vec2F32 result;
-
+  
 	result.x = a.x * b.x;
 	result.y = a.y * b.y;
-
+  
 	return result;
 }
 
@@ -70,10 +82,10 @@ internal Vec2F32
 Div2F32(Vec2F32 a, Vec2F32 b)
 {
 	Vec2F32 result;
-
+  
 	result.x = a.x / b.x;
 	result.y = a.y / b.y;
-
+  
 	return result;
 }
 
@@ -82,10 +94,10 @@ internal Vec2F32
 Scale2F32 (Vec2F32 a, F32 b)
 {
 	Vec2F32 result;
-
+  
 	result.x = a.x * b;
 	result.y = a.y * b;
-
+  
 	return result;
 }
 
@@ -103,17 +115,22 @@ LengthSquared2F32(Vec2F32 v)
 }
 
 
-
 internal F32
 Length2F32(Vec2F32 v)
 {
 	return SqrtF32(LengthSquared2F32(v));
 }
 
+internal Vec2F32
+Normalize2F32(Vec2F32 v)
+{
+  return Scale2F32(v, 1.f/Length2F32(v));
+}
 
 internal Vec2F32
 Normalized2F32(Vec2F32 v)
 {
+  
 	return Scale2F32(v, InvSqrtF32(Dot2F32(v, v)));
 }
 
@@ -131,10 +148,10 @@ internal Vec2F32
 Div2F32_F32(Vec2F32 a, F32 b)
 {
 	Vec2F32 result;
-
+  
 	result.x = a.x / b;
 	result.y = a.y / b;
-
+  
 	return result;
 }
 
@@ -153,11 +170,11 @@ internal Vec3F32
 V3F32(F32 x, F32 y, F32 z)
 {
 	Vec3F32 result;
-
+  
 	result.x = x;
 	result.y = y;
 	result.z = z;
-
+  
 	return result;
 }
 
@@ -168,11 +185,11 @@ internal Vec3F32
 Add3F32(Vec3F32 a, Vec3F32 b)
 {
 	Vec3F32 result;
-
+  
 	result.x = a.x + b.x;
 	result.y = a.y + b.y;
 	result.z = a.z + b.z;
-
+  
 	return result;
 }
 
@@ -180,11 +197,11 @@ internal Vec3F32
 Sub3F32(Vec3F32 a, Vec3F32 b)
 {
 	Vec3F32 result;
-
+  
 	result.x = a.x - b.x;
 	result.y = a.y - b.y;
 	result.z = a.z - b.z;
-
+  
 	return result;
 }
 
@@ -192,11 +209,11 @@ internal Vec3F32
 Mul3F32 (Vec3F32 a, Vec3F32 b)
 {
 	Vec3F32 result;
-
+  
 	result.x = a.x * b.x;
 	result.y = a.y * b.y;
 	result.z = a.z * b.z;
-
+  
 	return result;
 }
 
@@ -204,11 +221,11 @@ internal Vec3F32
 Div3F32(Vec3F32 a, Vec3F32 b)
 {
 	Vec3F32 result;
-
+  
 	result.x = a.x / b.x;
 	result.y = a.y / b.y;
 	result.z = a.z / b.z;
-
+  
 	return result;
 }
 
@@ -217,11 +234,11 @@ internal Vec3F32
 Scale3F32(Vec3F32 a, F32 b)
 {
 	Vec3F32 result;
-
+  
 	result.x = a.x * b;
 	result.y = a.y * b;
 	result.z = a.z * b;
-
+  
 	return result;
 }
 
@@ -231,8 +248,8 @@ internal F32
 Dot3F32(Vec3F32 a, Vec3F32 b)
 {
 	return((a.x * b.x) +
-			  (a.y * b.y)  +
-			  (a.z * b.z));
+         (a.y * b.y)  +
+         (a.z * b.z));
 }
 
 
@@ -261,11 +278,11 @@ internal Vec3F32
 Cross3F32(Vec3F32 a, Vec3F32 b)
 {
 	Vec3F32 result;
-
+  
 	result.x = (a.y * b.z) - (a.z * b.y);
 	result.y = (a.z * b.x) - (a.x * b.z);
 	result.z = (a.x * b.y) - (a.y * b.x);
-
+  
 	return result;
 }
 
@@ -275,11 +292,11 @@ internal Vec3F32
 Div3F32_F32(Vec3F32 a, F32 b)
 {
 	Vec3F32 result;
-
+  
 	result.x = a.x / b;
 	result.y = a.y / b;
 	result.z = a.z / b;
-
+  
 	return result;
 }
 
@@ -295,12 +312,12 @@ internal Vec4F32
 V4F32(F32 x, F32 y, F32 z, F32 w)
 {
 	Vec4F32 result;
-
+  
 	result.x = x;
 	result.y = y;
 	result.z = z;
 	result.w = w;
-
+  
 	return result;
 }
 
@@ -308,12 +325,12 @@ internal Vec4F32
 Add4F32(Vec4F32 a, Vec4F32 b)
 {
 	Vec4F32 result;
-
+  
 	result.x = a.x + b.x;
 	result.y = a.y + b.y;
 	result.z = a.z + b.z;
 	result.w = a.w + b.w;
-
+  
 	return result;
 }
 
@@ -321,12 +338,12 @@ internal Vec4F32
 Sub4F32(Vec4F32 a, Vec4F32 b)
 {
 	Vec4F32 result;
-
+  
 	result.x = a.x - b.x;
 	result.y = a.y - b.y;
 	result.z = a.z - b.z;
 	result.w = a.w - b.w;
-
+  
 	return result;
 }
 
@@ -335,12 +352,12 @@ internal Vec4F32
 Mul4F32(Vec4F32 a, Vec4F32 b)
 {
 	Vec4F32 result;
-
+  
 	result.x = a.x * b.x;
 	result.y = a.y * b.y;
 	result.z = a.z * b.z;
 	result.w = a.w * b.w;
-
+  
 	return result;
 }
 
@@ -348,12 +365,12 @@ internal Vec4F32
 Div4F32(Vec4F32 a, Vec4F32 b)
 {
 	Vec4F32 result;
-
+  
 	result.x = a.x / b.x;
 	result.y = a.y / b.y;
 	result.z = a.z / b.z;
 	result.w = a.w / b.w;
-
+  
 	return result;
 }
 
@@ -362,12 +379,12 @@ internal Vec4F32
 Scale4F32(Vec4F32 a, F32 b)
 {
 	Vec4F32 result;
-
+  
 	result.x = a.x * b;
 	result.y = a.y * b;
 	result.z = a.z * b;
 	result.w = a.w * b;
-
+  
 	return result;
 }
 
@@ -379,7 +396,7 @@ Dot4F32(Vec4F32 a, Vec4F32 b)
 						(a.y * b.y) +
 						(a.z * b.z) +
 						(a.w * b.z));
-
+  
 	return result;
 }
 
@@ -400,13 +417,22 @@ internal Vec4F32
 Div4F32_F32(Vec4F32 a, F32 b)
 {
 	Vec4F32 result;
-
+  
 	result.x = a.x / b;
 	result.y = a.y / b;
 	result.z = a.z / b;
 	result.w = a.w / b;
-
+  
 	return result;
+}
+internal Vec4F32 Mix4F32(Vec4F32 a, Vec4F32 b, F32 t)
+{
+  Vec4F32 result = {0};
+  result.x = Mix1F32(a.x, b.x, t);
+  result.y = Mix1F32(a.y, b.y, t);
+  result.z = Mix1F32(a.z, b.z, t);
+  result.w = Mix1F32(a.w, b.w, t);
+  return result;
 }
 
 //- F64 TODO:
@@ -426,7 +452,7 @@ MakeMat3x3F32(F32 d)
 	result.elements[0][0] = d;
 	result.elements[1][1] = d;
 	result.elements[2][2] = d;
-
+  
 	return result;
 }
 
@@ -471,7 +497,7 @@ MakeMat4x4F32(F32 d)
 	result.elements[1][1] = d;
 	result.elements[2][2] = d;
 	result.elements[3][3] = d;
-
+  
 	return result;
 }
 
@@ -500,7 +526,7 @@ internal Mat4x4F32
 MakePerspective4x4F32(F32 fov, F32 aspect_ratio, F32 near_z, F32 far_z)
 {
 	Mat4x4F32 result = MakeMat4x4F32(1.0f);
-	F32 tan_theta_over_2 = TanF32(fov / 2);
+	F32 tan_theta_over_2 = TanF32(RadFromDegF32(fov)/2);
 	result.elements[0][0] = 1.0f / tan_theta_over_2;
 	result.elements[1][1] = aspect_ratio / tan_theta_over_2;
 	result.elements[2][3] = 1.0f;
@@ -514,12 +540,12 @@ internal Mat4x4F32
 MakeOrthographic4x4F32(F32 left, F32 right, F32 bottom, F32 top, F32 near_z, F32 far_z)
 {
 	Mat4x4F32 result = MakeMat4x4F32(1.0f);
-
+  
 	result.elements[0][0] = 2.0f / (right - left);
 	result.elements[1][1] = 2.0f / (top - bottom);
 	result.elements[2][2] = 2.0f / (far_z - near_z);
 	result.elements[3][3] = 1.0f;
-
+  
 	result.elements[3][0] = (left + right) / (left - right);
 	result.elements[3][0] = (bottom + top) / (bottom - top);
 	result.elements[3][0] = (near_z + far_z) / (near_z - far_z);
@@ -530,31 +556,31 @@ internal Mat4x4F32
 MakeLookAt4x4F32(Vec3F32 eye, Vec3F32 center, Vec3F32 up)
 {
 	Mat4x4F32 result;
-
+  
 	Vec3F32 f = Normalized3F32(Sub3F32(eye, center));
 	Vec3F32 s = Normalized3F32(Cross3F32(f, up));
 	Vec3F32 u = Cross3F32(s, f);
-
+  
 	result.elements[0][0] = s.x;
 	result.elements[0][1] = u.x;
 	result.elements[0][2] = -f.x;
 	result.elements[0][3] = 0.0f;
-
+  
 	result.elements[1][0] = s.y;
 	result.elements[1][1] = u.y;
 	result.elements[1][2] = -f.y;
 	result.elements[1][3] = 0.0f;
-
+  
 	result.elements[2][0] = s.z;
 	result.elements[2][1] = u.z;
 	result.elements[2][2] = -f.z;
 	result.elements[2][3] = 0.0f;
-
+  
 	result.elements[3][0] = -Dot3F32(s, eye);
 	result.elements[3][1] = -Dot3F32(u, eye);
 	result.elements[3][2] = Dot3F32(f, eye);
 	result.elements[3][3] = 1.0f;
-
+  
 	return result;
 }
 
@@ -566,19 +592,19 @@ MakeRotate4x4F32(Vec3F32 axis, F32 turns)
 	F32 sin_theta = SinF32(RadFromTurnsF32(turns));
 	F32 cos_theta = CosF32(RadFromTurnsF32(turns));
 	F32 cos_value = 1.0f - cos_theta;
-
+  
 	result.elements[0][0] = (axis.x * axis.x * cos_value) + cos_theta;
 	result.elements[0][1] = (axis.x * axis.y * cos_value) + (axis.z * sin_theta);
 	result.elements[0][2] = (axis.x * axis.z * cos_value) - (axis.y * sin_theta);
-
+  
 	result.elements[1][0] = (axis.y * axis.x * cos_value) - (axis.z * sin_theta);
 	result.elements[1][1] = (axis.y * axis.y * cos_value) + cos_theta;
 	result.elements[1][2] = (axis.y * axis.z * cos_value) + (axis.x * sin_theta);
-
+  
 	result.elements[2][0] = (axis.z * axis.x * cos_value) + (axis.y * sin_theta);
 	result.elements[2][1] = (axis.z * axis.y * cos_value) - (axis.x * sin_theta);
 	result.elements[2][2] = (axis.z * axis.z * cos_value) + cos_theta;
-
+  
 	return result;
 }
 
@@ -597,7 +623,7 @@ Mul3x3F32(Mat3x3F32 a, Mat3x3F32 b)
 													a.elements[2][j] * b.elements[i][2]);
 		}
 	}
-
+  
 	return c;
 }
 
@@ -651,24 +677,24 @@ internal B8
 EqualV2(Vec2F32 a, Vec2F32 b)
 {
 	return ((a.x == b.x) &&
-			(a.y == b.y));
+          (a.y == b.y));
 }
 
 internal B8
 EqualV3(Vec3F32 a, Vec3F32 b)
 {
 	return ((a.x == b.x) &&
-			(a.y == b.y) &&
-			(a.z == b.z));
+          (a.y == b.y) &&
+          (a.z == b.z));
 }
 
 internal B8
 EqualV4(Vec4F32 a, Vec4F32 b)
 {
 	return ((a.x == b.x) &&
-			(a.y == b.y) &&
-			(a.z == b.z) &&
-			(a.w == b.w));
+          (a.y == b.y) &&
+          (a.z == b.z) &&
+          (a.w == b.w));
 }
 
 
@@ -721,6 +747,74 @@ internal U32 dim_1u32(Range1U32 r)							{ U32 c = ((r.max > r.min ) ? (r.max - 
 internal Range1U64 range_1u64(U64 min, U64 max) { Range1U64 r = {min, max}; if (r.min > r.max) { Swap(U64, r.min, r.max); } return r; }
 internal U64 dim_1u64(Range1U64 r)							{ U64 c = ((r.max > r.min ) ? (r.max - r.min) : 0); return c; }
 
+
+//- @Range1F32 
+internal Range1F32
+R1F32(F32 min, F32 max)
+{
+  Range1F32 r = {min, max};
+  if (r.min > r.max) { Swap(F32, r.min, r.max); };
+  return r;
+}
+
+internal F32
+Dim1F32(Range1F32 r)
+{
+  return AbsF32(r.max - r.min);
+}
+
+internal F32
+Center1F32(Range1F32 r)
+{
+  return (r.min+r.max)/2;
+}
+internal B32
+Contains1F32(Range1F32 r, F32 v)
+{
+  return r.min <= v && v <= r.max;
+}
+
+
+//- @Range2F32 
+internal Range2F32 
+R2F32(Vec2F32 min, Vec2F32 max)
+{
+  Range2F32 result = {min, max};
+  return result;
+}
+
+internal Vec2F32
+Dim2F32(Range2F32 r)
+{
+  return V2F32(AbsF32(r.max.x - r.min.x), AbsF32(r.max.y - r.min.y));
+}
+
+internal Vec2F32   
+Center2F32(Range2F32 r)
+{
+  return V2F32((r.min.x + r.max.x)/2, (r.min.y+r.max.y)/2);
+}
+internal B32       
+Contains2F32(Range2F32 r, Vec2F32 v)
+{
+  return (r.min.x <= v.x && v.x <= r.max.x) && (r.min.y <= v.y && v.y <= r.max.y);
+}
+
+internal Range2F32 
+Shift2F32(Range2F32 r, Vec2F32 v)
+{
+  r.x0 += v.x;
+  r.x1 += v.x;
+  r.y0 += v.y;
+  r.y1 += v.y;
+  return r;
+}
+
+internal Range2F32
+Pad2F32(Range2F32 r, F32 p)
+{
+  return R2F32(Sub2F32(r.min, V2F32(p, p)), Add2F32(r.max, V2F32(p, p)));
+}
 
 // CPP Operator Overloads
 

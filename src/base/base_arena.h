@@ -64,9 +64,6 @@ global U64 arena_default_flags = 0;
 
 
 internal Arena *arena_alloc_(ArenaParams* params);
-
-#define arena_alloc(...) arena_alloc_(&(ArenaParams){.reserve_size = arena_default_reserve_size, .commit_size = arena_default_commit_size, .flags = arena_default_flags, .allocation_site_file = __FILE__, .allocation_site_line = __LINE__, __VA_ARGS__})
-
 internal void arena_release(Arena* arena);
 internal void *arena_push(Arena *arena, U64 size_bytes, U64 align, B32 zero);
 internal U64 arena_pos(Arena* arena);
@@ -76,6 +73,7 @@ internal void arena_pop(Arena* arena, U64 amount);
 internal Temp temp_begin(Arena* arena);
 internal void temp_end(Temp temp);
 
+#define arena_alloc(...) arena_alloc_(&(ArenaParams){.reserve_size = arena_default_reserve_size, .commit_size = arena_default_commit_size, .flags = arena_default_flags, .allocation_site_file = __FILE__, .allocation_site_line = __LINE__, __VA_ARGS__})
 
 
 // Arena Helper Macros //

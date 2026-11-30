@@ -22,6 +22,7 @@ struct String32
 	U64 size;
 };
 
+
 // String List & Array Types
 
 typedef struct String8Node String8Node;
@@ -70,7 +71,7 @@ typedef enum PathStyle
 	PathStyle_Relative,
 	PathStyle_WindowsAbsolute,
 	PathStyle_UnixAbsolute,
-
+  
 #if OS_WINDOWS
 	PathStyle_SystemAbsolute = PathStyle_WindowsAbsolute
 #elif OS_LINUX
@@ -218,8 +219,8 @@ internal B32 str8_is_integer(String8 string, U32 radix);
 internal B32 str8_is_integer_signed(String8 string, U32 radix);
 internal U64 u64_from_str8(String8 string, U32 radix);
 internal S64 s64_from_str8(String8 string, U32 radix);
-internal U64 u32_from_str8(String8 string, U32 radix);
-internal S64 s32_from_str8(String8 string, U32 radix);
+internal U32 u32_from_str8(String8 string, U32 radix);
+internal S32 s32_from_str8(String8 string, U32 radix);
 
 internal B32 try_u64_from_str8_c_rules(String8 string, U64 *x);
 internal B32 try_s64_from_str8_c_rules(String8 string, S64 *x);
@@ -295,7 +296,6 @@ internal U32 utf8_encode(U8 *str, U32 codepoint);
 internal U32 utf16_encode(U16 *str, U32 codepoint);
 
 internal PathStyle		path_style_from_str8(String8 string);
-
 internal void 				str8_path_list_resolve_dots_in_place(String8List *path, PathStyle style);
 internal void					str8_path_list_join_by_style(Arena *arena, String8List *path, PathStyle style);
 

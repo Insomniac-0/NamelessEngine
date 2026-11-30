@@ -86,7 +86,7 @@ internal U64
 cstring8_length(U8* cstr)
 {
 	U64 length = 0;
-
+  
 	if (cstr)
 	{
 		U8 *ptr = cstr;
@@ -100,14 +100,14 @@ internal U64
 cstring16_length(U16* cstr)
 {
 	U64 length = 0;
-
+  
 	if (cstr)
 	{
 		U16* ptr = cstr;
 		for (;*ptr != 0; ptr += 1);
 		length = (U64)(ptr - cstr);
 	}
-
+  
 	return length;
 }
 
@@ -115,14 +115,14 @@ internal U64
 cstring32_length(U32* cstr)
 {
 	U64 length = 0;
-
+  
 	if (cstr)
 	{
 		U32* ptr = cstr;
 		for (;*ptr != 0; ptr += 1);
 		length = (U64)(ptr - cstr);
 	}
-
+  
 	return length;
 }
 
@@ -192,7 +192,7 @@ internal B32
 str8_match(String8 a, String8 b, StringMatchFlags flags)
 {
 	B32 result = 0;
-
+  
 	if (a.size == b.size && flags == 0)
 	{
 		//result = MemoryMatch(a.str, b.str, b.size);
@@ -238,7 +238,7 @@ str8_char_match(U8 a, U8 b, StringMatchFlags flags)
 {
 	U8 at = a;
 	U8 bt = b;
-
+  
 	if (flags & StringMatchFlag_CaseInsensitive)
 	{
 		at = upper_from_char(at);
@@ -249,7 +249,7 @@ str8_char_match(U8 a, U8 b, StringMatchFlags flags)
 		if (at == '\\') { at = '/'; }
 		if (bt == '\\') { bt = '/'; }
 	}
-
+  
 	return (at == bt);
 }
 
@@ -257,13 +257,13 @@ internal B32
 str8_match_wildcard(String8 string, String8 pattern, StringMatchFlags flags)
 {
 	B32 matched = 0;
-
+  
 	U64 pattern_cursor = 0;
 	U64 string_cursor = 0;
-
+  
 	U64 pattern_start = max_U64;
 	U64 string_start = 0;
-
+  
 	for (;;)
 	{
 		if (pattern_cursor == pattern.size)
@@ -274,7 +274,7 @@ str8_match_wildcard(String8 string, String8 pattern, StringMatchFlags flags)
 				break;
 			}
 		}
-
+    
 		if (string_cursor == string.size)
 		{
 			while (pattern_cursor < pattern.size && pattern.str[pattern_cursor] == '*')
@@ -284,7 +284,7 @@ str8_match_wildcard(String8 string, String8 pattern, StringMatchFlags flags)
 			matched = (pattern_cursor == pattern.size);
 			break;
 		}
-
+    
 		if (pattern_cursor < pattern.size && pattern.str[pattern_cursor] == '*')
 		{
 			pattern_start = pattern_cursor;
@@ -292,15 +292,15 @@ str8_match_wildcard(String8 string, String8 pattern, StringMatchFlags flags)
 			pattern_cursor += 1;
 			continue;
 		}
-
+    
 		if (pattern_cursor < pattern.size && (pattern.str[pattern_cursor] == '?' || str8_char_match(string.str[string_cursor], pattern.str[pattern_cursor], flags)))
 		{
 			string_cursor += 1;
 			pattern_cursor += 1;
 			continue;
 		}
-
-
+    
+    
 		if (pattern_start != max_U64)
 		{
 			pattern_cursor = pattern_start + 1;
@@ -308,10 +308,10 @@ str8_match_wildcard(String8 string, String8 pattern, StringMatchFlags flags)
 			string_cursor = string_start;
 			continue;
 		}
-
+    
 		break;
 	}
-
+  
 	return matched;
 }
 
@@ -321,24 +321,24 @@ str8_find_needle(String8 string, U64 start_pos, String8 needle, StringMatchFlags
 	U8 *p = string.str + start_pos;
 	U64 stop_offset = Max(string.size + 1, needle.size) - needle.size;
 	U8 *stop_p = string.str + stop_offset;
-
+  
 	if (needle.size > 0)
 	{
 		U8 *string_opl = string.str + string.size;
 		String8 needle_tail = str8_skip(needle, 1);
 		StringMatchFlags adjusted_flags = flags | StringMatchFlag_RightSideSloppy;
 		U8 needle_first_char_adjusted = needle.str[0];
-
+    
 		if (adjusted_flags & StringMatchFlag_CaseInsensitive)
 		{
 			needle_first_char_adjusted = upper_from_char(needle_first_char_adjusted);
 		}
-
+    
 		if (adjusted_flags & StringMatchFlag_SlashInsensitive)
 		{
 			needle_first_char_adjusted = correct_slash_from_char(needle_first_char_adjusted);
 		}
-
+    
 		for (;p < stop_p; p += 1)
 		{
 			U8 haystack_char_adjusted = *p;
@@ -350,7 +350,7 @@ str8_find_needle(String8 string, U64 start_pos, String8 needle, StringMatchFlags
 			{
 				haystack_char_adjusted = correct_slash_from_char(haystack_char_adjusted);
 			}
-
+      
 			if (haystack_char_adjusted == needle_first_char_adjusted)
 			{
 				if (str8_match(str8_range(p + 1, string_opl), needle_tail, adjusted_flags))
@@ -377,7 +377,7 @@ str8_substr(String8 str, Range1U64 range)
 {
 	range.min = ClampTop(range.min, str.size);
 	range.max = ClampTop(range.max, str.size);
-
+  
 	str.str += range.min;
 	str.size = dim_1u64(range);
 	return str;
@@ -461,7 +461,7 @@ str8_cat(Arena *arena, String8 s1, String8 s2)
 	String8 str;
 	str.size = s1.size + s2.size;
 	str.str = push_array_no_zero(arena, U8, str.size + 1);
-
+  
 	MemoryCopy(str.str, s1.str, s1.size);
 	MemoryCopy(str.str + s1.size, s2.str, s2.size);
 	str.str[str.size] = 0;
@@ -521,10 +521,10 @@ sign_from_str8(String8 string, String8 *string_tail)
 		if (string.str[i] == '-')			{ neg_count += 1; }
 		else if(string.str[i] != '+') { break; }
 	}
-
+  
 	// output part of string after signs
 	*string_tail = str8_skip(string, i);
-
+  
 	// output integer sign
 	S64 sign = (neg_count & 1)?-1:+1;
 	return sign;
@@ -567,7 +567,7 @@ str8_is_integer_signed(String8 string, U32 radix)
 	{
 		result = str8_is_integer(string, radix);
 	}
-
+  
 	return result;
 }
 
@@ -594,7 +594,7 @@ s64_from_str8(String8 string, U32 radix)
 	return x;
 }
 
-internal U64
+internal U32
 u32_from_str8(String8 string, U32 radix)
 {
 	U64 x64 = u64_from_str8(string, radix);
@@ -602,7 +602,7 @@ u32_from_str8(String8 string, U32 radix)
 	return x32;
 }
 
-internal S64
+internal S32
 s32_from_str8(String8 string, U32 radix)
 {
 	S64 x64 = s64_from_str8(string, radix);
@@ -638,7 +638,7 @@ try_u64_from_str8_c_rules(String8 string, U64 *x)
 			radix = 10, prefix_size = 0;
 		}
 	}
-
+  
 	// convert if we can
 	String8 integer = str8_skip(string, prefix_size);
 	B32 is_integer 	= str8_is_integer(integer, radix);
@@ -752,9 +752,9 @@ str8_from_bits_u32(Arena *arena, U32 x)
 	U8 c6 = 'a' + ((x >> 4) & 0xf);
 	U8 c7 = 'a' + ((x >> 0) & 0xf);
 	String8 result = push_str8f(
-		arena,
-		"%c%c%c%c%c%c%c%c",
-		c0, c1, c2, c3, c4, c5, c6, c7);
+                              arena,
+                              "%c%c%c%c%c%c%c%c",
+                              c0, c1, c2, c3, c4, c5, c6, c7);
 	return result;
 }
 
@@ -778,10 +778,10 @@ str8_from_bits_u64(Arena *arena, U64 x)
   U8 ce = 'a' + ((x >>  4) & 0xf);
   U8 cf = 'a' + ((x >>  0) & 0xf);
   String8 result = push_str8f(
-		arena,
-		"%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c",
-		c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, ca, cb, cc, cd, ce, cf);
-
+                              arena,
+                              "%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c%c",
+                              c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, ca, cb, cc, cd, ce, cf);
+  
   return result;
 }
 
@@ -798,7 +798,7 @@ str8_from_u64(Arena *arena, U64 u64, U32 radix, U8 min_digits, U8 digit_group_se
 			case 8:		{ prefix	= str8_lit("0o"); }break;
 			case 2:		{ prefix	= str8_lit("0b"); }break;
 		}
-
+    
 		// try determine # of chars between separators
 		U8 digit_group_size = 3;
 		switch (radix)
@@ -809,9 +809,9 @@ str8_from_u64(Arena *arena, U64 u64, U32 radix, U8 min_digits, U8 digit_group_se
 			case 16:
 			{ digit_group_size = 4; }break;
 		}
-
+    
 		// prep
-
+    
 		U64 needed_leading_0s = 0;
 		{
 			U64 needed_digits = 1;
@@ -841,7 +841,7 @@ str8_from_u64(Arena *arena, U64 u64, U32 radix, U8 min_digits, U8 digit_group_se
 			result.str = push_array_no_zero(arena, U8, result.size + 1);
 			result.str[result.size] = 0;
 		}
-
+    
 		// fill contents
 		{
 			U64 u64_reduce = u64;
@@ -869,7 +869,7 @@ str8_from_u64(Arena *arena, U64 u64, U32 radix, U8 min_digits, U8 digit_group_se
 				result.str[prefix.size + leading_0_idx] = '0';
 			}
 		}
-
+    
 		if (prefix.size != 0)
 		{
 			MemoryCopy(result.str, prefix.str, prefix.size);
@@ -915,11 +915,11 @@ f64_from_str8(String8 string)
 		{
 			sign = 1.0;
 		}
-
+    
 		U64 num_valid_chars = 0;
 		char buffer[64];
 		B32 exp = 0;
-
+    
 		for (U64 idx = 0; idx < string.size && num_valid_chars < sizeof(buffer)-1; idx += 1)
 		{
 			if(char_is_digit(string.str[idx], 10) || string.str[idx] == '.' || string.str[idx] == 'e' ||
@@ -931,12 +931,12 @@ f64_from_str8(String8 string)
 				exp = (string.str[idx] == 'e');
 			}
 		}
-
+    
 		buffer[num_valid_chars] = 0;
-
+    
 		result = sign * atof(buffer);
 	}
-
+  
 	return result;
 }
 
@@ -1018,7 +1018,7 @@ str8_split(Arena *arena, String8 string, U8 *split_chars, U64 split_char_count, 
 		}
 		ptr += 1;
 	}
-
+  
 	return list;
 }
 
@@ -1038,13 +1038,13 @@ str8_list_join(Arena *arena, String8List *list, StringJoin *optional_params)
 	{
 		MemoryCopyStruct(&join, optional_params);
 	}
-
+  
 	U64 sep_count = 0;
 	if (list->node_count > 0)
 	{
 		sep_count = list->node_count - 1;
 	}
-
+  
 	String8 result = {0};
 	result.size = join.pre.size + join.post.size + sep_count*join.sep.size + list->total_size;
 	result.str = push_array_no_zero(arena, U8, result.size + 1);
@@ -1283,7 +1283,7 @@ utf8_decode(U8 *str, U64 max)
 	UnicodeDecode result = {1, max_U32};
 	U8 byte = str[0];
 	U8 byte_class = utf8_class[byte >> 3];
-
+  
 	switch(byte_class)
 	{
 		case 1:
@@ -1424,7 +1424,7 @@ indented_from_string(Arena *arena, String8 string)
 	S64 depth = 0;
 	S64 next_depth = 0;
 	U64 line_begin_off = 0;
-
+  
 	for (U64 off = 0; off <= string.size; off += 1)
 	{
 		U8 byte = off < string.size ? string.str[off] : 0;
@@ -1433,21 +1433,21 @@ indented_from_string(Arena *arena, String8 string)
 			default:{}break;
 			case '{':case '[':case '(':{next_depth += 1; next_depth = Max(0, next_depth);}break;
 			case '}':case ']':case ')':{next_depth -= 1; next_depth = Max(0, next_depth); depth = next_depth;}break;
-		case '\n':
-		case 0:
-		{
-			String8 line = str8_skip_chop_whitespace(str8_substr(string, r1u64(line_begin_off, off)));
-			if (line.size != 0)
-			{
-				str8_list_pushf(scratch.arena, &indented_strings, "%.*s%S\n", (int)depth*2, indentation_bytes, line);
-			}
-			if (line.size == 0 && indented_strings.node_count != 0 && off < string.size)
-			{
-				str8_list_pushf(scratch.arena, &indented_strings, "\n");
-			}
-			line_begin_off = off+1;
-			depth = next_depth;
-		}break;
+      case '\n':
+      case 0:
+      {
+        String8 line = str8_skip_chop_whitespace(str8_substr(string, r1u64(line_begin_off, off)));
+        if (line.size != 0)
+        {
+          str8_list_pushf(scratch.arena, &indented_strings, "%.*s%S\n", (int)depth*2, indentation_bytes, line);
+        }
+        if (line.size == 0 && indented_strings.node_count != 0 && off < string.size)
+        {
+          str8_list_pushf(scratch.arena, &indented_strings, "\n");
+        }
+        line_begin_off = off+1;
+        depth = next_depth;
+      }break;
 		}
 	}
 	String8 result = str8_list_join(arena, &indented_strings, 0);
@@ -1587,5 +1587,5 @@ u128_hash_from_str8(String8 string)
 	U128 result = u128_hash_from_seed_str8(5381, string);
 	return result;
 }
-	
+
 

@@ -14,7 +14,6 @@ file_match(File a, File b)
 
 // Filesystem Helper (Implemented Once)
 
-// TODO(Seppo): Implement 
 internal String8
 data_from_file_path(Arena *arena, String8 path)
 {
@@ -152,14 +151,14 @@ file_read_cstring(Arena *arena, File file, U64 off)
 		U8 *raw_block		= push_array_no_zero(scratch.arena, U8, stride);
 		U64 read_size		= file_read(file, r1u64(cursor, cursor + stride), raw_block);
 		String8 block		= str8_cstring_capped(raw_block, raw_block+read_size);
-
+    
 		str8_list_push(scratch.arena, &block_list, block);
 		if (read_size != stride || (block.size+1 <= read_size && block.str[block.size] == 0))
 		{
 			break;
 		}
 	}
-
+  
 	String8 result = str8_list_join(arena, &block_list, 0);
 	scratch_end(scratch);
 	return result;

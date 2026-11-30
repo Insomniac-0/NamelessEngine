@@ -93,15 +93,13 @@ internal String8  file_read_cstring(Arena *arena, File file, U64 off);
 // @per-os_impl File System
 
 // files
-// TODO(Seppo): Implement 
-internal File						file_open(AccessFlags flags, String8 path);
-internal void						file_close(File file);
-internal FilePair				file_pipe_make(B32 read_inherited, B32 write_inherited);
+internal File					 file_open(AccessFlags flags, String8 path);
+internal void					 file_close(File file);
+internal FilePair			 file_pipe_make(B32 read_inherited, B32 write_inherited);
 internal U64						file_pipe_read(File file, void *out_data, U64 size);
 internal U64						file_pipe_write(File file, void *data, U64 size);
 internal U64						file_pipe_bytes_available(File file);
 internal B32						file_pipe_is_end(File file);
-
 internal U64						file_read(File file, Range1U64 range, void *out_data);
 internal U64						file_write(File file, Range1U64 range, void *data);
 internal B32						file_set_times(File file, DateTime time);
@@ -132,14 +130,12 @@ internal void 				file_map_view_close(FileMap map, void *ptr, Range1U64 range);
 
 
 // directory iteration
-// TODO(Seppo): Implement 
 
 internal FileIter *		file_iter_begin(Arena *arena, String8 path, FileIterFlags flags);
 internal B32					file_iter_next(Arena *arena, FileIter *iter, FileInfo *info_out);
 internal void					file_iter_end(FileIter *iter);
 
 // directory creation
-// TODO(Seppo): Implement 
 
 internal B32 make_directory(String8 path);
 
