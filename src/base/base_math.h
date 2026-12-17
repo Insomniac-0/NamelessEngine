@@ -156,8 +156,8 @@ union Vec4F32
 		F32 _x0;
 		Vec3F32 yzw;
 	};
-  
 	F32 v[4];
+  F32 elements[4];
 };
 
 typedef union Vec4S32 Vec4S32;
@@ -205,6 +205,38 @@ struct Mat4x4F32
 };
 
 
+//~ Quaternion Types
+typedef union QuatF32 QuatF32;
+union QuatF32
+{
+  Vec4F32 xyzw;
+  struct
+  {
+    Vec3F32 xyz;
+    F32 w;
+  };
+  struct
+  {
+    Vec2F32 xy;
+    Vec2F32 zw;
+  };
+  struct
+  {
+    F32 x;
+    F32 yzw;
+  };
+  struct
+  {
+    F32 _x;
+    F32 y;
+    F32 z;
+    F32 _w;
+  };
+  F32 elements[4];
+};
+
+
+
 //~ Matrix Constructors
 internal Mat3x3F32 MakeMat3x3F32(F32 d);
 internal Mat3x3F32 MakeTranslate3x3F32(Vec2F32 translation);
@@ -229,6 +261,20 @@ internal Mat4x4F32 Mul4x4F32(Mat4x4F32 a, Mat4x4F32 b);
 internal Mat4x4F32 Scale4x4F32(Mat4x4F32 m, F32 scale);
 internal Mat4x4F32 Inverse4x4F32(Mat4x4F32 m);
 
+//- Quaternion Constructors 
+internal QuatF32 MakeQuatF32(F32 x, F32 y, F32 z, F32 w);
+internal QuatF32 QuatFromAxisAngleF32(Vec3F32 axis, F32 angle);
+
+//- Quaternion Ops 
+
+internal QuatF32 AddQF32(QuatF32 a, QuatF32 b);
+internal QuatF32 SubQF32(QuatF32 a, QuatF32 b);
+internal QuatF32 MulQF32(QuatF32 a, QuatF32 b);
+internal QuatF32 ScaleQF32(QuatF32 a, F32 scale);
+internal QuatF32 NormalizeQF32(QuatF32 q);
+internal QuatF32 MixQF32(QuatF32 a, QuatF32 b, F32 t);
+internal F32     DotQF32(QuatF32 a, QuatF32 b);
+internal Mat4x4F32 Mat4x4FromQuatF32(QuatF32 q);
 
 
 //~ Range Types

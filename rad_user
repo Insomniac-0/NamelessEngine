@@ -1,0 +1,795 @@
+// raddbg 0.9.30 user file
+
+recent_project:
+{
+  path: "project.rdi"
+  name: NamelessEngine
+}
+recent_project:
+{
+  path: "build.rdi"
+  name: ""
+}
+window:
+{
+  size: 640 1049
+  pos: 0 0
+  monitor
+  hint_ui_text: 1
+  smooth_ui_text: 1
+  smooth_code_text: 0
+  font_size: 12
+  panels:
+  {
+    0.449843:
+    {
+      0.508529:
+      {
+        selected
+        watch: expression: "query:threads"
+        watch: selected expression: "query:debug_infos"
+        watch: expression: "query:targets"
+      }
+      0.491471:
+      {
+        watch: expression: "query:locals"
+        watch: expression: "query:globals"
+        watch: selected expression: "query:thread_locals"
+      }
+    }
+    0.550157: text:
+    {
+      selected
+      expression: "file:\"/home/insomniac/development/unnamed_engine/src/scratch/scenes_scratch.c\".data"
+      project: ""
+      query: input: ""
+      cursor: 0x1a4d
+      mark: 0x1a4d
+    }
+  }
+  split_x
+  maximized
+}
+keybindings:
+{
+  { kill_all f5 shift }
+  { step_into_inst f11 alt }
+  { step_over_inst f10 alt }
+  { step_out f11 shift }
+  { halt x ctrl shift }
+  { halt pause }
+  { run f5 }
+  { restart f5 ctrl shift }
+  { step_into f11 }
+  { step_over f10 }
+  { run_to_line f10 ctrl }
+  { set_next_statement f10 ctrl shift }
+  { inc_window_font_size equal alt }
+  { dec_window_font_size minus alt }
+  { toggle_fullscreen return ctrl }
+  { new_panel_right p ctrl }
+  { new_panel_down minus ctrl }
+  { rotate_panel_columns 2 ctrl }
+  { next_panel comma ctrl }
+  { prev_panel comma ctrl shift }
+  { focus_panel_right right ctrl alt }
+  { focus_panel_left left ctrl alt }
+  { focus_panel_up up ctrl alt }
+  { focus_panel_down down ctrl alt }
+  { undo z ctrl }
+  { redo y ctrl }
+  { go_back left alt }
+  { go_forward right alt }
+  { close_panel p ctrl shift alt }
+  { next_tab page_down ctrl }
+  { prev_tab page_up ctrl }
+  { next_tab tab ctrl }
+  { prev_tab tab ctrl shift }
+  { move_tab_right page_down ctrl shift }
+  { move_tab_left page_up ctrl shift }
+  { close_tab w ctrl }
+  { tab_bar_top up ctrl shift alt }
+  { tab_bar_bottom down ctrl shift alt }
+  { open_tab t ctrl }
+  { tab_settings t ctrl alt }
+  { open o ctrl }
+  { open_source_file_from_debug_info i ctrl }
+  { switch_to_partner_file o alt }
+  { new_project n ctrl shift }
+  { open_project o ctrl shift }
+  { save_project s ctrl shift }
+  { edit f2 }
+  { accept return }
+  { accept space }
+  { cancel esc }
+  { focus_menu d alt }
+  { toggle_lock l ctrl }
+  { move_left left }
+  { move_right right }
+  { move_up up }
+  { move_down down }
+  { move_left_select left shift }
+  { move_right_select right shift }
+  { move_up_select up shift }
+  { move_down_select down shift }
+  { move_left_chunk left ctrl }
+  { move_right_chunk right ctrl }
+  { move_up_chunk up ctrl }
+  { move_down_chunk down ctrl }
+  { move_up_page page_up }
+  { move_down_page page_down }
+  { move_up_whole home ctrl }
+  { move_down_whole end ctrl }
+  { move_left_chunk_select left ctrl shift }
+  { move_right_chunk_select right ctrl shift }
+  { move_up_chunk_select up ctrl shift }
+  { move_down_chunk_select down ctrl shift }
+  { move_up_page_select page_up shift }
+  { move_down_page_select page_down shift }
+  { move_up_whole_select home ctrl shift }
+  { move_down_whole_select end ctrl shift }
+  { move_up_reorder up alt }
+  { move_down_reorder down alt }
+  { move_home home }
+  { move_end end }
+  { move_home_select home shift }
+  { move_end_select end shift }
+  { select_all a ctrl }
+  { delete_single delete }
+  { delete_chunk delete ctrl }
+  { backspace_single backspace }
+  { backspace_chunk backspace ctrl }
+  { copy c ctrl }
+  { copy insert ctrl }
+  { cut x ctrl }
+  { paste v ctrl }
+  { paste insert shift }
+  { insert_text null }
+  { move_next tab }
+  { move_prev tab shift }
+  { goto_line g ctrl }
+  { goto_address g alt }
+  { search f ctrl }
+  { search slash }
+  { search_backwards r ctrl }
+  { search_backwards slash ctrl }
+  { find_next f3 }
+  { find_prev f3 ctrl }
+  { find_selected_thread f4 }
+  { goto_name j ctrl }
+  { goto_name_at_cursor f12 }
+  { toggle_watch_expr_at_cursor w alt }
+  { toggle_watch_expr_at_mouse d ctrl }
+  { toggle_watch_pin f9 ctrl }
+  { toggle_breakpoint f9 }
+  { add_address_breakpoint f9 shift }
+  { add_function_breakpoint f9 ctrl shift }
+  { attach f6 shift }
+  { open_palette f1 }
+  { log_marker m ctrl shift alt }
+  { toggle_dev_menu d ctrl shift alt }
+  { open_palette f1 }
+}
+current_path: "/home/insomniac/development/unnamed_engine"
+theme_color:
+{
+  tags: background
+  value: 0x1f1f1fff
+}
+theme_color:
+{
+  tags: "alt background"
+  value: 0x222222ff
+}
+theme_color:
+{
+  tags: "pop background"
+  value: 0x675331ff
+}
+theme_color:
+{
+  tags: "fresh background"
+  value: 0x3d3631ff
+}
+theme_color:
+{
+  tags: "match background"
+  value: 0x31393dff
+}
+theme_color:
+{
+  tags: border
+  value: 0x404040ff
+}
+theme_color:
+{
+  tags: text
+  value: 0xe5e5e5ff
+}
+theme_color:
+{
+  tags: "weak text"
+  value: 0xa4a4a4ff
+}
+theme_color:
+{
+  tags: "good text"
+  value: 0x32a852ff
+}
+theme_color:
+{
+  tags: "neutral text"
+  value: 0x3a90bbff
+}
+theme_color:
+{
+  tags: "bad text"
+  value: 0xcf5242ff
+}
+theme_color:
+{
+  tags: hover
+  value: 0xffffffff
+}
+theme_color:
+{
+  tags: "focus overlay"
+  value: 0x2292eb14
+}
+theme_color:
+{
+  tags: "focus border"
+  value: 0x2392ebff
+}
+theme_color:
+{
+  tags: cursor
+  value: 0x8aff00ff
+}
+theme_color:
+{
+  tags: selection
+  value: 0x99ccff0f
+}
+theme_color:
+{
+  tags: "inactive background"
+  value: 0x16
+}
+theme_color:
+{
+  tags: drop_shadow
+  value: 0x0000007f
+}
+theme_color:
+{
+  tags: "good_pop background"
+  value: 0x2c5b36ff
+}
+theme_color:
+{
+  tags: "good_pop border"
+  value: 0x568761ff
+}
+theme_color:
+{
+  tags: "good_pop hover"
+  value: 0xe3f5d3ff
+}
+theme_color:
+{
+  tags: "good_pop weak text"
+  value: 0xe3f5d3ff
+}
+theme_color:
+{
+  tags: "bad_pop background"
+  value: 0x803425ff
+}
+theme_color:
+{
+  tags: "bad_pop hover"
+  value: 0xff825cff
+}
+theme_color:
+{
+  tags: code_default
+  value: 0xecececff
+}
+theme_color:
+{
+  tags: code_symbol
+  value: 0xceaf64ff
+}
+theme_color:
+{
+  tags: code_type
+  value: 0xceaf64ff
+}
+theme_color:
+{
+  tags: code_local
+  value: 0xa7dae8ff
+}
+theme_color:
+{
+  tags: code_register
+  value: 0xb7afd5ff
+}
+theme_color:
+{
+  tags: code_keyword
+  value: 0x838b8fff
+}
+theme_color:
+{
+  tags: code_delimiter_or_operator
+  value: 0x838b8fff
+}
+theme_color:
+{
+  tags: code_numeric
+  value: 0x9cb198ff
+}
+theme_color:
+{
+  tags: code_numeric_alt_digit_group
+  value: 0x6d8e67ff
+}
+theme_color:
+{
+  tags: code_string
+  value: 0x9cb198ff
+}
+theme_color:
+{
+  tags: code_meta
+  value: 0xb9819aff
+}
+theme_color:
+{
+  tags: code_comment
+  value: 0x627b5eff
+}
+theme_color:
+{
+  tags: line_info_0
+  value: 0x3c2d25ff
+}
+theme_color:
+{
+  tags: line_info_1
+  value: 0x3c3925ff
+}
+theme_color:
+{
+  tags: line_info_2
+  value: 0x2e4837ff
+}
+theme_color:
+{
+  tags: line_info_3
+  value: 0x2e3d48ff
+}
+theme_color:
+{
+  tags: line_info_4
+  value: 0x3c2d25ff
+}
+theme_color:
+{
+  tags: line_info_5
+  value: 0x3c3925ff
+}
+theme_color:
+{
+  tags: line_info_6
+  value: 0x2e4837ff
+}
+theme_color:
+{
+  tags: line_info_7
+  value: 0x2e3d48ff
+}
+theme_color:
+{
+  tags: thread_0
+  value: 0xebb624ff
+}
+theme_color:
+{
+  tags: thread_1
+  value: 0x26d0d2ff
+}
+theme_color:
+{
+  tags: thread_unwound
+  value: 0xb2ccd8ff
+}
+theme_color:
+{
+  tags: thread_error
+  value: 0xb23219ff
+}
+theme_color:
+{
+  tags: breakpoint
+  value: 0xa72911ff
+}
+theme_color:
+{
+  tags: "floating background"
+  value: 0x1b1b1baf
+}
+theme_color:
+{
+  tags: "floating background alt"
+  value: 0x0000005f
+}
+theme_color:
+{
+  tags: "floating background fresh"
+  value: 0x31393d5f
+}
+theme_color:
+{
+  tags: "floating border"
+  value: 0xbfbfbf1f
+}
+theme_color:
+{
+  tags: "floating scroll_bar background"
+  value: 0x3b3b3b5f
+}
+theme_color:
+{
+  tags: "floating scroll_bar border"
+  value: 0x5f5f5f5f
+}
+theme_color:
+{
+  tags: "scroll_bar background"
+  value: 0x2b2b2bff
+}
+theme_color:
+{
+  tags: "scroll_bar border"
+  value: 0x3f3f3fff
+}
+theme_color:
+{
+  tags: "implicit background"
+  value: 0x00000000
+}
+theme_color:
+{
+  tags: "implicit border"
+  value: 0x00000000
+}
+theme_color:
+{
+  tags: "hollow background"
+  value: 0x00000000
+}
+theme_color:
+{
+  tags: "hollow border"
+  value: 0xffffff1f
+}
+theme_color:
+{
+  tags: "tab background"
+  value: 0x333333ff
+}
+theme_color:
+{
+  tags: "tab border"
+  value: 0x2392ebff
+}
+theme_color:
+{
+  tags: "tab inactive background"
+  value: 0
+}
+theme_color:
+{
+  tags: "tab inactive border"
+  value: 0x42494eff
+}
+theme_color:
+{
+  tags: "tab auto background"
+  value: 0x3e4d6eff
+}
+theme_color:
+{
+  tags: "tab auto inactive background"
+  value: 0x3e4d6e39
+}
+theme_color:
+{
+  tags: "drop_site background"
+  value: 0xffffff05
+}
+theme_color:
+{
+  tags: "drop_site border"
+  value: 0xffffff0f
+}
+animations: 1
+theme: "Default (Dark)"
+opaque_backgrounds: 0
+background_blur: 1
+breakpoint:
+{
+  project: ""
+  address_location: "query:config.$223b55.executable"
+  hit_count: 0
+}
+file_path_map:
+{
+  source: "/usr/src/debug/glibc-2.42-16.fc43.x86_64/sysdeps/x86_64/dl-trampoline.h"
+  dest: "/home/insomniac/development/unnamed_engine/build/dmb.rdi"
+}
+breakpoint:
+{
+  project: ""
+  source_location: "src/engine_course/week2/week2_main.c:224:1"
+  hit_count: 0
+}
+breakpoint:
+{
+  project: ""
+  address_location: os_flags
+  hit_count: 0
+}
+breakpoint:
+{
+  project: ""
+  source_location: "src/render/opengl/render_opengl.c:300:1"
+  hit_count: 0
+}
+auto_download_debug_info: 1
+auto_load_last_project: 1
+rounded_corner_amount: 0.15
+install_to_system: 1
+debug_info:
+{
+  path: "/home/insomniac/development/unnamed_engine/build/scratch"
+  timestamp: 66232955891370
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/home/insomniac/development/unnamed_engine/build"
+  timestamp: 66232955914123
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libm.so.6"
+  timestamp: 66221873280000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libSDL3.so.0"
+  timestamp: 66227231520000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libGLEW.so.2.2"
+  timestamp: 66188142720000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libGL.so.1"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libEGL.so.1"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libc.so.6"
+  timestamp: 66221873280000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/ld-linux-x86-64.so.2"
+  timestamp: 66221873280000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libX11.so.6"
+  timestamp: 66210014880000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libGLX.so.0"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libXext.so.6"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libGLdispatch.so.0"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libxcb.so.1"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libXau.so.6"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libdbus-1.so.3"
+  timestamp: 66215636640000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libsystemd.so.0"
+  timestamp: 66225562560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libcap.so.2"
+  timestamp: 66211156800000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libgcc_s.so.1"
+  timestamp: 66220731360000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libXcursor.so.1"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libXrender.so.1"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libXfixes.so.3"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libXi.so.6"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libXrandr.so.2"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libXss.so.1"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libXtst.so.6"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libGLX_nvidia.so.0"
+  timestamp: 66219457752000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libnvidia-glsi.so.580.178.04"
+  timestamp: 66219457758000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libnvidia-tls.so.580.178.04"
+  timestamp: 66219457694000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libnvidia-glcore.so.580.178.04"
+  timestamp: 66219460149000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libdl.so.2"
+  timestamp: 66221873280000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libpthread.so.0"
+  timestamp: 66221873280000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/librt.so.1"
+  timestamp: 66221873280000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libnvidia-gpucomp.so.580.178.04"
+  timestamp: 66219461691000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libxcb-glx.so.0"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libxcb-randr.so.0"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libxcb-dri3.so.0"
+  timestamp: 66188230560000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libX11-xcb.so.1"
+  timestamp: 66210014880000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libdrm.so.2"
+  timestamp: 66215900160000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}
+debug_info:
+{
+  path: "/lib64/libnvidia-allocator.so.1"
+  timestamp: 66219457745000
+  project: "/home/insomniac/development/unnamed_engine/project.rdi"
+}

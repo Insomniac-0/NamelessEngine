@@ -4,15 +4,14 @@ project_name = "Nameless Engine";
 patterns = {
 "*.c",
 "*.cpp",
-"*.ds",
 "*.h",
 "*.bat",
 "*.sh",
 "*.4coder",
 "*.mdesk",
-"*.md",
 "*.glsl",
 };
+
 blacklist_patterns = {
 ".*~",
 };
@@ -66,13 +65,35 @@ commands = {
 .save_dirty_files = true,
 .cursor_at_end = false,
 },
+.build_scratch_obj = {
+.linux = "./build.sh scratch_obj debug",
+.out = "*compilation*",
+.footer_panel = true,
+.save_dirty_files = true,
+.cursor_at_end = false,
+},
+.run_scratch_obj = {
+.linux = "./run.sh scratch_obj",
+.out = "*compilation*",
+.footer_panel = true,
+.save_dirty_files = true,
+.cursor_at_end = false,
+},
+.build_game = {
+.linux = "./build.sh game debug",
+.out = "*compilation*",
+.footer_panel = true,
+.save_dirty_files = true,
+.cursor_at_end = false,
+},
 };
 
 fkey_command = {
-.F1 = "build_w4",
+.F1 = "build_scratch_obj",
 .F2 = "build_scratch",
-.F3 = "run_w4",
+.F3 = "run_scratch_obj",
 .F4 = "run_scratch",
+.F5 = "build_game",
 };
 
 

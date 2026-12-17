@@ -5,7 +5,6 @@
 // This is just so I can swap out the backend in the future if I need
 
 #define R_BACKEND_OPENGL 0
-
 #define R_BACKEND R_BACKEND_OPENGL
 
 #include "render_core.h"

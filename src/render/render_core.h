@@ -10,6 +10,7 @@ union R_Handle
 	U16 u16[4];
 };
 
+//~ Texture Types
 typedef enum R_Tex2DFormat
 {
 	R_Tex2DFormat_Null,
@@ -26,6 +27,13 @@ typedef enum R_Tex2DSampleKind
 	R_Tex2DSampleKind_COUNT
 }
 R_Tex2DSampleKind;
+
+typedef struct R_Slice2F32 R_Slice2F32;
+struct R_Slice2F32
+{
+  R_Handle texture;
+  Range2F32 range;
+};
 
 typedef U32 R_BufferFlags;
 enum
@@ -51,6 +59,17 @@ typedef enum R_ResourceKind
   R_ResourceKind_COUNT
 }R_ResourceKind;
 
+
+typedef enum R_BlendMode
+{
+  R_BlendMode_Normal,
+  R_BlendMode_Additive,
+  
+  R_BlendMode_COUNT
+}
+R_BlendMode;
+
+
 //~ Instance Types
 typedef struct R_Rect2DInst R_Rect2DInst;
 struct R_Rect2DInst
@@ -69,9 +88,20 @@ typedef struct R_Mesh3DInst R_Mesh3DInst;
 struct R_Mesh3DInst
 {
 	Mat4x4F32 matrix_transform;
+  Range2F32 src_rect;
 };
 
-//~ Packed Types
+typedef struct R_DebugLine3DInst R_DebugLine3DInst;
+struct R_DebugLine3DInst
+{
+  Vec4F32 p0;
+  Vec4F32 p1;
+  Vec4F32 c0;
+  Vec4F32 c1;
+};
+
+
+//- 
 typedef struct R_PackedMesh R_PackedMesh;
 struct R_PackedMesh
 {
@@ -79,6 +109,15 @@ struct R_PackedMesh
   U64 base_idx;
   U64 idx_count;
 };
+
+typedef struct R_Mesh3D R_Mesh3D;
+struct R_Mesh3D
+{
+  R_Handle shared_buffer;
+  Range1U64 vtx_range;
+  Range1U64 idx_range;
+};
+
 
 //~ Batch Types
 
@@ -108,23 +147,16 @@ struct R_BatchList
 };
 
 //~ RenderGroup Types
+
+//- RenderGroup2D 
 typedef struct R_RenderGroup2DParams R_RenderGroup2DParams;
 struct R_RenderGroup2DParams
 {
   R_Handle texture;
   R_Tex2DSampleKind texture_sample_kind;
-  F32 transparancy;
   Range2F32 clip;
+  F32 transparency;
 };
-
-/* 
-typedef struct R_RenderGroup2D R_RenderGroup2D;
-struct R_RenderGroup2D
-{
-  R_BatchList batches;
-  R_RenderGroup2DParams params;
-};
- */
 
 typedef struct R_RenderGroup2DNode R_RenderGroup2DNode;
 struct R_RenderGroup2DNode
@@ -142,12 +174,13 @@ struct R_RenderGroup2DList
   U64 count;
 };
 
+//- RenderGroup3D 
 typedef struct R_RenderGroup3DParams R_RenderGroup3DParams;
 struct R_RenderGroup3DParams
 {
+  R_Handle mesh;
   R_Handle albedo_texture;
   R_Tex2DSampleKind texture_sample_kind;
-  R_PackedMesh packed_mesh;
   R_BatchList batches;
 };
 
@@ -167,13 +200,15 @@ struct R_RenderGroup3DList
   U64 count;
 };
 
-
-
 //~ Pass Types
+//- NOTE(Seppo): TileGrid3D and DebugLine3D could fit into same pass as Geo3D just different shader 
 typedef enum R_PassKind
 {
   R_PassKind_UI,
   R_PassKind_Geo3D,
+  R_PassKind_TileGrid3D,
+  R_PassKind_DebugLine3D,
+  
   R_PassKind_COUNT
 }R_PassKind;
 
@@ -186,6 +221,7 @@ struct R_PassParams_UI
 typedef struct R_PassParams_Geo3D R_PassParams_Geo3D;
 struct R_PassParams_Geo3D
 {
+  Range2F32 viewport;
   Mat4x4F32 matrix_view;
   Mat4x4F32 matrix_projection;
   R_RenderGroup3DList meshes;
@@ -244,8 +280,8 @@ enum
 	R_VertexAttribFlag_Normals	= (1 << 1),
 	R_VertexAttribFlag_TexCoord = (1 << 2),
 	R_VertexAttribFlag_RGB			= (1 << 3),
-	R_VertexAttribFlag_RGBA			= (1 << 4),
-	R_VertexAttribFlag_XYZW			= (1 << 5)
+	R_VertexAttribFlag_RGBA		 = (1 << 4),
+	R_VertexAttribFlag_XYZW		 = (1 << 5)
 };
 
 
@@ -277,38 +313,28 @@ struct VertexIndexBufferPair
 };
 
 
-
-
-
 //~ Handle Helpers
 internal R_Handle R_HandleZero(void);
 internal B32 R_HandleMatch(R_Handle a, R_Handle b);
 internal B32 R_HandleIsZero(R_Handle handle);
 
 //~ Batch Type Functions
-internal R_BatchList r_batch_list_make(U64 instance_size);
-internal void * r_batch_list_push_inst(Arena *arena, R_BatchList *list, U64 batch_inst_cap);
-
+internal R_BatchList R_BatchListMake(U64 instance_size);
+internal void * R_BatchListPushInst(Arena *arena, R_BatchList *list, U64 batch_inst_cap);
 internal void * R_BatchListPush(Arena *arena, R_BatchList *list, U64 batch_inst_cap, U64 inst_size);
+
 
 #define R_BatchListPushStruct(a, l, c, T) (T*)R_BatchListPush((a), (l), (c), sizeof(T))
 // Pass Type Functions
 
 internal R_Pass * R_PassListPush(Arena *arena, R_PassList *list, R_PassKind kind);
 
-//~ Draw2D API
 
-internal void draw_begin_frame();
-internal void draw_rect(Range2F32 range, Vec4F32 color, F32 corner_radius, F32 border_thickness);
-internal void draw_image(Range2F32 dst, Range2F32 src, R_Handle texture, Vec4F32 color, F32 corner_radius, F32 border_thickness);
-
-
-
-//~ Backend Render Hooks
+//~ @per_backedn_impl
 
 // NOTE(Seppo): Top-level API will be have R_PascalCase naming convention
 // NOTE(Seppo): could also make something that makes it easy to override names with macros / typdefs
-// or something like how stb libraries lets you create custom markup for functions 
+// or something like how stb libraries lets you create custom markup for functions  
 
 internal void r_init(CmdLine *cmdline);
 
@@ -318,12 +344,15 @@ internal R_Handle R_WindowEquip(OS_Handle window);
 internal void R_WindowUnequip(OS_Handle window, R_Handle window_equip);
 
 //- Textures 
-internal R_Handle r_tex2d_alloc(Vec2S32 size, R_Tex2DFormat format, void *data);
-internal void r_tex2d_release(R_Handle texture);
+internal R_Handle R_Tex2DAlloc(Vec2S32 size, R_Tex2DFormat format, void *data);
+internal void R_Tex2DDRelease(R_Handle texture);
 
 //- Buffers 
 internal R_Handle R_BufferAlloc(R_BufferFlags flags, U64 size, void *data);
 internal R_Handle R_SharedBufferFromSize(U64 size);
+
+internal R_Handle R_Mesh3DAlloc(F32 *vtx_data, U64 vtx_count, U32 *idx_data, U64 idx_count);
+internal void R_Mesh3DRelease(R_Handle mesh);
 
 internal R_PackedMesh R_SharedBufferPush(R_Handle shared, U64 vtx_count, F32 *vtx_data, U64 idx_count, U32 *idx_data);
 
@@ -336,13 +365,7 @@ internal void R_EndFrame(void);
 internal void R_WindowBeginFrame(OS_Handle window, R_Handle r);
 internal void R_WindowEndFrame(OS_Handle window, R_Handle r);
 
-
 //- Pass Submition 
 internal void R_WindowSubmit(OS_Handle window, R_Handle window_equip, R_PassList *passes);
-
-
-
-
-
 
 #endif // RENDER_CORE_H

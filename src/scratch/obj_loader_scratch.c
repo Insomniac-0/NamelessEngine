@@ -1,3 +1,4 @@
+#define BUILD_TITLE "Scratch"
 //~ External Includes
 #include <GL/glew.h>
 #include <SDL3/SDL.h>
@@ -15,6 +16,8 @@ const Clay_Color COLOR_ORANGE = (Clay_Color) {225, 138, 50, 255};
 #include "os/os_core.h"
 #include "os/gfx/os_gfx_sdl.h"
 #include "render/render_inc.h"
+#include "font/font_core.h"
+#include "draw/draw_inc.h"
 #include "lexer/lexer_core.h"
 #include "obj_loader/obj_loader_core.h"
 
@@ -26,36 +29,12 @@ const Clay_Color COLOR_ORANGE = (Clay_Color) {225, 138, 50, 255};
 #include "os/os_core.c"
 #include "os/gfx/os_gfx_sdl.c"
 #include "render/render_inc.c"
+#include "font/font_core.c"
+#include "draw/draw_inc.c"
 #include "lexer/lexer_core.c"
 #include "obj_loader/obj_loader_core.c"
 
 #include "engine_course/course_common.c"
-
-void 
-HandleClayErrors(Clay_ErrorData errorData)
-{
-  // See the Clay_ErrorData struct for more information
-  printf("[CLAY]: %s\n", errorData.errorText.chars);
-  
-}
-
-// Example measure text function
-static inline Clay_Dimensions MeasureText(Clay_StringSlice text, FontInfo *config) {
-  // Clay_TextElementConfig contains members such as fontId, fontSize, letterSpacing etc
-  // Note: Clay_String->chars is not guaranteed to be null terminated
-  return (Clay_Dimensions) {
-    .width = text.length * config->glyph_size.x, // <- this will only work for monospace fonts, see the renderers/ directory for more advanced text measurement
-    .height = config->glyph_size.y
-  };
-}
-
-
-Clay_ElementDeclaration sidebarItemConfig = (Clay_ElementDeclaration) {
-  .layout = {
-    .sizing = { .width = CLAY_SIZING_GROW(0), .height = CLAY_SIZING_FIXED(50) }
-  },
-  .backgroundColor = COLOR_ORANGE
-};
 
 
 internal void
@@ -78,34 +57,18 @@ entry_point(CmdLine *cmdline)
   
   course_common_init(cmdline);
   
-  //~ Clay Init
-  Arena *clay_arena = arena_alloc();
-  U64 clay_min_size = Clay_MinMemorySize();
-  Clay_Arena arena = Clay_CreateArenaWithCapacityAndMemory(clay_min_size, arena_push(clay_arena, clay_min_size, 8, 1 ));
-  Clay_Initialize(arena, (Clay_Dimensions) { size.x, size.y }, (Clay_ErrorHandler) { HandleClayErrors });
   
-  
-  
-  
-  R_Handle shared = R_SharedBufferFromSize(1024);
-  R_PackedMesh packed_meshes[AID_COUNT];
   
   for (U32 i = 0; i < AID_COUNT; i += 1)
   {
-    MeshData mesh = asset_mesh_from_id(i);
-    F32 *vertices = (F32*)mesh.vtx_idx_pair.vertices.v;
-    U32 *indices = mesh.vtx_idx_pair.indices.v;
+    MeshData mesh_data = asset_mesh_from_id(i);
+    F32 *vertices = (F32*)mesh_data.vtx_idx_pair.vertices.v;
+    U32 *indices = mesh_data.vtx_idx_pair.indices.v;
     
-    U64 vtx_count = mesh.vtx_idx_pair.vertices.count;
-    U64 idx_count = mesh.vtx_idx_pair.indices.count;
+    U64 vtx_count = mesh_data.vtx_idx_pair.vertices.count;
+    U64 idx_count = mesh_data.vtx_idx_pair.indices.count;
     
-    R_PackedMesh packed_mesh = R_SharedBufferPushMesh(shared, vertices, vtx_count, indices, idx_count);
-    mesh.base_vtx = packed_mesh.base_vtx;
-    mesh.base_idx = packed_mesh.base_idx;
-    mesh.idx_count = packed_mesh.idx_count;
-    
-    asset_registry->loaded_assets[i].mesh_data = mesh;
-    packed_meshes[i] = packed_mesh;
+    R_Handle mesh =  R_Mesh3DAlloc(vertices, vtx_count, indices, idx_count);
   }
   
   
@@ -230,13 +193,17 @@ entry_point(CmdLine *cmdline)
     input_dir3 = V3F32(0, 0, 0);
     
     //- Get Input Dir 
-    if (g_state.dir_pressed[Dir3_Left])     { input_dir3.x += 1.f; }
-    if (g_state.dir_pressed[Dir3_Right])    { input_dir3.x -= 1.f; }
-    if (g_state.dir_pressed[Dir3_Forward])  { input_dir3.z += 1.f; }
-    if (g_state.dir_pressed[Dir3_Backward]) { input_dir3.z -= 1.f; }
-    if (g_state.dir_pressed[Dir3_Up])       { input_dir3.y += 1.f; }
-    if (g_state.dir_pressed[Dir3_Down])     { input_dir3.y -= 1.f; }
     
+    if (g_state.mbutton_down[3])
+    {
+      if (g_state.dir_pressed[Dir3_Left])     { input_dir3.x += 1.f; }
+      if (g_state.dir_pressed[Dir3_Right])    { input_dir3.x -= 1.f; }
+      if (g_state.dir_pressed[Dir3_Forward])  { input_dir3.z += 1.f; }
+      if (g_state.dir_pressed[Dir3_Backward]) { input_dir3.z -= 1.f; }
+      if (g_state.dir_pressed[Dir3_Up])       { input_dir3.y += 1.f; }
+      if (g_state.dir_pressed[Dir3_Down])     { input_dir3.y -= 1.f; }
+      
+    }
     //- MButton 
     
     
@@ -260,7 +227,6 @@ entry_point(CmdLine *cmdline)
     tick.camera_target[0] = Add3F32(tick.camera_eye[0], forward);
     
     
-    
     //~ Update
     
     
@@ -276,15 +242,11 @@ entry_point(CmdLine *cmdline)
     player.position = Add3F32(player.position, Scale3F32(move_dir, move_speed * dt));
     
     tick.camera_eye[0] = player.position;
-    //tick.camera_eye[0] = Add3F32(tick.camera_eye[0], Scale3F32(move_dir, 1.0f * dt));
-    
     
     Vec2F32 half_dim = Div2F32(viewport_dim, V2F32(2, 2));
     
     Range2F32 left_viewport = R2F32P(viewport_rect.x0, viewport_rect.y0, viewport_rect.x1/2, viewport_rect.y1);
     Range2F32 right_viewport = Shift2F32(left_viewport, V2F32(half_dim.x, 0));
-    
-    
     
     
     g_state.current_mousepos.x = Clamp(0.f, g_state.current_mousepos.x, viewport_dim.x);
@@ -294,9 +256,11 @@ entry_point(CmdLine *cmdline)
     Vec2F32 mouse_delta = Sub2F32(g_state.current_mousepos, g_state.last_mousepos);
     Vec2F32 mouse_normalized = Normalized2F32(mouse_delta);
     
-    
-    flycam.yaw += (mouse_delta.x * cam_look_speed * dt);
-    flycam.pitch += (-mouse_delta.y * cam_look_speed * dt);
+    if (g_state.mbutton_down[3])
+    {
+      flycam.yaw += (mouse_delta.x * cam_look_speed * dt);
+      flycam.pitch += (-mouse_delta.y * cam_look_speed * dt);
+    }
     
     F32 near_z = 0.1f;
     F32 far_z = 100.0f;
@@ -307,18 +271,6 @@ entry_point(CmdLine *cmdline)
     
     g_state.last_mousepos = g_state.current_mousepos;
     g_state.last_viewport_dim = viewport_dim;
-    
-    
-    
-    //~ Clay UI
-    // All clay layouts are declared between Clay_BeginLayout and Clay_EndLayout
-    Clay_BeginLayout();
-    
-    
-    
-    Clay_RenderCommandArray renderCommands = Clay_EndLayout(dt); // deltaTime is the time since the last frame, and is used for transitions
-    
-    
     
     
     //~ Render
@@ -334,25 +286,6 @@ entry_point(CmdLine *cmdline)
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
     
-    for (U32 i = 0; i < renderCommands.length; i += 1)
-    {
-      Clay_RenderCommand *render_command = &renderCommands.internalArray[i];
-      switch (render_command->commandType)
-      {
-        case CLAY_RENDER_COMMAND_TYPE_RECTANGLE:
-        {
-          Clay_BoundingBox bbox = render_command->boundingBox;
-          Clay_Color cc = render_command->renderData.rectangle.backgroundColor;
-          Vec4F32 color = V4F32(cc.r / 255.0f, cc.g / 255.0f, cc.b / 255.0f, cc.a / 255.0f);
-          
-          Range2F32 rect = R2F32Rect(bbox.x, bbox.y, bbox.width, bbox.height);
-          DrawRect2D(rect, .color = color);
-        }break;
-        default:{}break;
-        
-      }
-    }
-    
     {
       glBindVertexArray(r_ogl_state->all_purpose_vao);
       glUseProgram(r_ogl_state->shaders[R_PassKind_Geo3D]);
@@ -364,11 +297,11 @@ entry_point(CmdLine *cmdline)
     Vec3F32 position = V3F32(0.f, 0.f, 0.f);
     Vec3F32 scale = V3F32(1.f, 1.f, 1.f);
     
-    debug_render_mesh_from_name(str8_lit("Cube"), Add3F32(position, V3F32(10, 0, 0)), scale);
-    debug_render_mesh_from_name(str8_lit("Suzanne"), Add3F32(position, V3F32(5, 0, 0)), scale);
-    debug_render_mesh_from_name(str8_lit("RetroKeyboard"), Add3F32(position, V3F32(0, 0, 0)), scale);
-    debug_render_mesh_from_name(str8_lit("RetroGameBoy"), Add3F32(position, V3F32(-5, 0, 0)), scale);
-    debug_render_mesh_from_name(str8_lit("RetroMonitor"), Add3F32(position, V3F32(-10, 0, 0)), scale);
+    debug_draw_mesh_from_name(str8_lit("Cube"), Add3F32(position, V3F32(10, 0, 0)), scale);
+    debug_draw_mesh_from_name(str8_lit("Suzanne"), Add3F32(position, V3F32(5, 0, 0)), scale);
+    debug_draw_mesh_from_name(str8_lit("RetroKeyboard"), Add3F32(position, V3F32(0, 0, 0)), scale);
+    debug_draw_mesh_from_name(str8_lit("RetroGameBoy"), Add3F32(position, V3F32(-5, 0, 0)), scale);
+    debug_draw_mesh_from_name(str8_lit("RetroMonitor"), Add3F32(position, V3F32(-10, 0, 0)), scale);
     
     
     //- Debug Draw Slots 
@@ -406,7 +339,7 @@ entry_point(CmdLine *cmdline)
     {
       fprintf(stderr, "[SDL] %s\n", SDL_GetError());
     }
-    SDL_SyncWindow(window);
+    
     
     temp_end(frame_scratch);
   }

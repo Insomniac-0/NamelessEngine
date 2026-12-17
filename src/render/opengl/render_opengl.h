@@ -43,7 +43,34 @@ struct R_OGL_Tex2D
   Vec2S32 size;
 };
 
+typedef struct R_OGL_Mesh3D R_OGL_Mesh3D;
+struct R_OGL_Mesh3D
+{
+  R_OGL_Mesh3D *next;
+  U32 base_vtx;
+  U32 base_idx;
+  U64 idx_count;
+};
 
+typedef struct R_OGL_Mesh3DNode R_OGL_Mesh3DNode;
+struct R_OGL_Mesh3DNode
+{
+  R_OGL_Mesh3DNode *next;
+  R_OGL_Mesh3D v;
+};
+
+typedef struct R_OGL_Mesh3DList R_OGL_Mesh3DList;
+struct R_OGL_Mesh3DList
+{
+  R_OGL_Mesh3DNode *first;
+  R_OGL_Mesh3DNode *last;
+  U64 count;
+};
+
+typedef struct R_OGL_Window R_OGL_Window;
+struct R_OGL_Window
+{
+};
 
 typedef struct R_OGL_SharedBuffer R_OGL_SharedBuffer;
 struct R_OGL_SharedBuffer
@@ -60,10 +87,12 @@ struct R_OGL_SharedBuffer
   U64 vtx_cap;
   U64 idx_cap;
   
-  R_PackedMesh *packed_meshes;
+  R_OGL_Mesh3D *first_mesh;
+  R_OGL_Mesh3D *last_mesh;
 };
 
-//~ TODO(Seppo): Maybe in the future its worth looking into L1 cache size of 
+
+//~ NOTE(Seppo): Maybe in the future its worth looking into L1 cache size of 
 // GPU and come up with a good size for a shared vertex buffer
 
 
@@ -72,12 +101,15 @@ struct R_OGL_State
 {
 	Arena *arena;
   R_OGL_Tex2D *free_tex2d;
+  R_OGL_Mesh3D *free_mesh3d;
+  
 	GLuint all_purpose_vao;
+	
   GLuint shaders[R_PassKind_COUNT];
-	GLuint scratch_buffer_64kb;
+  GLuint scratch_buffer_64kb;
+  GLuint scratch_buffer_64mb;
   
   R_OGL_SharedBuffer shared_buffer_64mb;
-  
   
   
   U64 vtx_write_offset;
@@ -107,18 +139,18 @@ global R_OGL_Attribute r_ogl_ui_input_attributes[] =
 
 global R_OGL_Attribute r_ogl_geo3d_input_attributes[] = 
 {
-  {0, str8_lit_comp("i2v_position"),   GL_FLOAT, 3},
-  {1, str8_lit_comp("i2v_normal"),     GL_FLOAT, 3},
-  {2, str8_lit_comp("i2v_texcoord"),   GL_FLOAT, 2},
-  {3, str8_lit_comp("i2v_color"),   GL_FLOAT, 3},
+  {10, str8_lit_comp("i2v_position"),   GL_FLOAT, 3},
+  {11, str8_lit_comp("i2v_normal"),     GL_FLOAT, 3},
+  {12, str8_lit_comp("i2v_texcoord"),   GL_FLOAT, 2},
 };
 
 global R_OGL_Attribute r_ogl_geo3d_inst_attributes[] =
 {
+  {0, str8_lit_comp("i2v_matrix_transform"), GL_FLOAT, 4},
+  {1, str8_lit_comp("i2v_matrix_transform"), GL_FLOAT, 4},
+  {2, str8_lit_comp("i2v_matrix_transform"), GL_FLOAT, 4},
   {3, str8_lit_comp("i2v_matrix_transform"), GL_FLOAT, 4},
-  {4, str8_lit_comp("i2v_matrix_transform"), GL_FLOAT, 4},
-  {5, str8_lit_comp("i2v_matrix_transform"), GL_FLOAT, 4},
-  {6, str8_lit_comp("i2v_matrix_transform"), GL_FLOAT, 4},
+  {4, str8_lit_comp("i2v_src_rect"),         GL_FLOAT, 4},
 };
 
 internal void r_ogl_load_functions();
@@ -128,9 +160,14 @@ internal void r_ogl_init(CmdLine *cmdline);
 //~ Helpers
 
 internal R_Handle r_ogl_handle_from_tex2d(R_OGL_Tex2D *tex);
+internal R_Handle r_ogl_handle_from_mesh3d(R_OGL_Mesh3D *mesh);
 internal R_OGL_Tex2D * r_ogl_tex2d_from_handle(R_Handle h);
+internal R_OGL_Mesh3D * r_ogl_mesh3d_from_handle(R_Handle h);
 internal R_OGL_FormatInfo r_ogl_format_info_from_tex2dformat(R_Tex2DFormat fmt);
 internal GLuint r_ogl_instance_buffer_from_size(U64 size);
+
+internal void r_ogl_mesh3d_list_push(Arena *arena, R_OGL_Mesh3DList *list, R_OGL_Mesh3D mesh);
+
 
 
 internal void ogl_error_logf(char *fmt, ...);
@@ -161,18 +198,3 @@ internal void r_ogl_debug_message_callback(GLenum source, GLenum type, GLuint id
 
 
 #endif // RENDER_OPENGL_H
-
-
-// psudeo-code simple 2D draw
-/*
-internal void draw_rectangle(Range2F32 rect, F32 roundess, Vec3F32 color)
-{
-  params->instance
-  push_instance
-  
-  push_rectangle(R_RenderGroup group, Rect2DInstance inst)
-  
-}
-
-
-*/

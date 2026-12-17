@@ -19,6 +19,7 @@
 #include "base_files.h"
 #include "base_processes.h"
 #include "base_command_line.h"
+#include "base_dynamic_libraries.h"
 #include "base_entry_point.h"
 
 

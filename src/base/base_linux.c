@@ -69,14 +69,14 @@ internal LinuxEntity *
 linux_entity_alloc(LinuxEntityKind kind)
 {
 	LinuxEntity* entity = 0;
-
+  
 	DeferLoop(pthread_mutex_lock(&linux_state.entity_mutex),
-			  pthread_mutex_unlock(&linux_state.entity_mutex))
+            pthread_mutex_unlock(&linux_state.entity_mutex))
 	{
 		entity = linux_state.entity_free;
 		if (entity)
 		{
-		    SLLStackPop(linux_state.entity_free);
+      SLLStackPop(linux_state.entity_free);
 		}
 		else
 		{
@@ -92,7 +92,7 @@ internal void
 linux_entity_release(LinuxEntity* entity)
 {
 	DeferLoop(pthread_mutex_lock(&linux_state.entity_mutex),
-			  pthread_mutex_unlock(&linux_state.entity_mutex))
+            pthread_mutex_unlock(&linux_state.entity_mutex))
 	{
 		SLLStackPush(linux_state.entity_free, entity);
 	}
@@ -322,7 +322,7 @@ rw_mutex_alloc(void)
 		linux_entity_release(entity);
 		entity = 0;
 	}
-
+  
 	RWMutex handle = {(U64)entity};
 	return handle;
 }
@@ -341,7 +341,7 @@ rw_mutex_take(RWMutex mutex, B32 write_mode)
 {
 	if (MemoryIsZeroStruct(&mutex)) { return; }
 	LinuxEntity *entity = (LinuxEntity *)mutex.u64[0];
-
+  
 	if (write_mode)
 	{
 		pthread_rwlock_wrlock(&entity->rwmutex_handle);
@@ -372,13 +372,13 @@ cond_var_alloc(void)
 	pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
 	S32 init_result = pthread_cond_init(&entity->cv.cond_handle, &attr);
 	pthread_condattr_destroy(&attr);
-
+  
 	if (init_result == -1)
 	{
 		linux_entity_release(entity);
 		entity = 0;
 	}
-
+  
 	S32 init2_result = 0;
 	if (entity)
 	{
@@ -399,7 +399,7 @@ cond_var_release(CondVar cv)
 {
 	if (MemoryIsZeroStruct(&cv)) { return; }
 	LinuxEntity *entity = (LinuxEntity *)cv.u64[0];
-
+  
 	pthread_cond_destroy(&entity->cv.cond_handle);
 	pthread_mutex_destroy(&entity->cv.rwlock_mutex_handle);
 	linux_entity_release(entity);
@@ -419,7 +419,7 @@ cond_var_wait(CondVar cv, Mutex mutex, U64 endt_us)
 	B32 result = (wait_result != ETIMEDOUT);
 	return result;
 }
-	
+
 internal B32
 cond_var_wait_rw(CondVar cv, RWMutex mutex_rw, B32 write_mode, U64 endt_us)
 {
@@ -430,11 +430,11 @@ cond_var_wait_rw(CondVar cv, RWMutex mutex_rw, B32 write_mode, U64 endt_us)
 	struct timespec endt_timespec;
 	endt_timespec.tv_sec = endt_us/Million(1);
 	endt_timespec.tv_nsec = Thousand(1) * (endt_us - (endt_us/Million(1))*Million(1));
-
+  
 	B32 result = 0;
 	pthread_mutex_lock(&cv_entity->cv.rwlock_mutex_handle);
 	pthread_rwlock_unlock(&rw_mutex_entity->rwmutex_handle);
-
+  
 	for (;;)
 	{
 		int wait_result = pthread_cond_timedwait(&cv_entity->cv.cond_handle, &cv_entity->cv.rwlock_mutex_handle, &endt_timespec);
@@ -451,7 +451,7 @@ cond_var_wait_rw(CondVar cv, RWMutex mutex_rw, B32 write_mode, U64 endt_us)
 			result = 1;
 			break;
 		}
-
+    
 		if (wait_result == ETIMEDOUT)
 		{
 			if (write_mode)
@@ -531,10 +531,10 @@ internal File
 file_open(AccessFlags flags, String8 path)
 {
 	Temp scratch = scratch_begin(0, 0);
-
+  
 	int lnx_flags = 0;
 	lnx_flags |= O_CLOEXEC;
-
+  
 	if (flags & AccessFlag_Read && flags & AccessFlag_Write)
 	{
 		lnx_flags = O_RDWR;
@@ -547,7 +547,7 @@ file_open(AccessFlags flags, String8 path)
 	{
 		lnx_flags = O_RDONLY;
 	}
-
+  
 	if (flags & AccessFlag_Append)
 	{
 		lnx_flags |= O_APPEND;
@@ -556,14 +556,14 @@ file_open(AccessFlags flags, String8 path)
 	{
 		lnx_flags |= O_TRUNC;
 	}
-
+  
 	if (flags & (AccessFlag_Write|AccessFlag_Append))
 	{
 		lnx_flags |= O_CREAT;
 	}
-
+  
 	if (flags & AccessFlag_CreateNew) { lnx_flags |= O_CREAT|O_EXCL; }
-
+  
 	String8 path_copy = push_str8_copy(scratch.arena, path);
 	int fd = open ((char *)path_copy.str, lnx_flags, 0755);
 	File handle = {0};
@@ -571,7 +571,7 @@ file_open(AccessFlags flags, String8 path)
 	{
 		handle.u64[0] = fd;
 	}
-
+  
 	scratch_end(scratch);
 	return handle;
 }
@@ -713,7 +713,7 @@ internal FileID
 id_from_file(File file)
 {
 	if(file_match(file, file_zero())) { return (FileID){0}; }
-
+  
 	int fd = (int)file.u64[0];
 	struct stat fd_stat = {0};
 	int fstat_result = fstat(fd, &fd_stat);
@@ -782,12 +782,12 @@ copy_file_path(String8 dst, String8 src)
 	{
 		int src_fd = (int)src_h.u64[0];
 		int dst_fd = (int)dst_h.u64[0];
-
+    
 		FileProperties src_props = properties_from_file(src_h);
 		U64 size = src_props.size;
 		U64 total_bytes_copied = 0;
 		U64 bytes_left_to_copy = size;
-
+    
 		for (; bytes_left_to_copy > 0;)
 		{
 			off_t  sendfile_off = total_bytes_copied;
@@ -872,7 +872,7 @@ properties_from_file_path(String8 path)
 	String8 path_copy = str8_copy(scratch.arena, path);
 	struct stat f_stat = {0};
 	int stat_result = stat((char *)path_copy.str, &f_stat);
-
+  
 	FileProperties props = {0};
 	if (stat_result != -1)
 	{
@@ -912,7 +912,7 @@ file_iter_next(Arena *arena, FileIter *iter, FileInfo *info_out)
 		// get next entry
 		lnx_iter->dp = readdir(lnx_iter->dir);
 		good = (lnx_iter->dp != 0);
-
+    
 		// get next entry ifno
 		struct stat st = {0};
 		int stat_result = 0;
@@ -923,7 +923,7 @@ file_iter_next(Arena *arena, FileIter *iter, FileInfo *info_out)
 			stat_result = stat((char *)full_path.str, &st);
 			scratch_end(scratch);
 		}
-
+    
 		// determine if filtered
 		B32 filtered = 0;
 		if (good)
@@ -933,7 +933,7 @@ file_iter_next(Arena *arena, FileIter *iter, FileInfo *info_out)
 									(lnx_iter->dp->d_name[0] == '.' && lnx_iter->dp->d_name[1] == 0) ||
 									(lnx_iter->dp->d_name[0] == '.' && lnx_iter->dp->d_name[1] == '.' && lnx_iter->dp->d_name[2] == 0));
 		}
-
+    
 		// output & exit if good & unfiltered
 		if (good && !filtered)
 		{
@@ -944,7 +944,7 @@ file_iter_next(Arena *arena, FileIter *iter, FileInfo *info_out)
 			}
 			break;
 		}
-
+    
 		// exit if not good
 		if (!good)
 		{
@@ -982,6 +982,41 @@ make_directory(String8 path)
 }
 
 
+//~ @per_os_impl Dynamically loaded libraries
+
+internal Library
+library_open(String8 path)
+{
+  Temp scratch = scratch_begin(0, 0);
+  char *path_cstr = (char *)str8_copy(scratch.arena, path).str;
+  void *so = dlopen(path_cstr, RTLD_LAZY|RTLD_LOCAL);
+  Library lib = { (U64)so };
+  scratch_end(scratch);
+  return lib;
+}
+
+internal void
+library_close(Library lib)
+{
+  void *so = (void *)lib.u64[0];
+  dlclose(so);
+};
+
+internal VoidProc *
+library_load_proc(Library lib, String8 name)
+{
+  Temp scratch = scratch_begin(0, 0);
+  void *so = (void *)lib.u64[0];
+  char*name_cstr = (char *)str8_copy(scratch.arena, name).str;
+  VoidProc *proc = (VoidProc *)dlsym(so, name_cstr);
+  scratch_end(scratch);
+  return proc;
+}
+
+
+
+
+
 // Main Entry
 int
 main(int argc, char **argv)
@@ -993,7 +1028,7 @@ main(int argc, char **argv)
 			U64 pages				= (U64)sysconf(_SC_PHYS_PAGES);
 			U64 page_size		= (U64)sysconf(_SC_PAGESIZE);
 			U64 commit_size = (U64)sysconf(_SC_AVPHYS_PAGES);
-
+      
 			SystemInfo *info = &linux_state.system_info;
 			info->logical_processor_count = (U32)get_nprocs();
 			info->page_size								= (U64)getpagesize();
@@ -1005,20 +1040,20 @@ main(int argc, char **argv)
 			ProcessInfo *info = &linux_state.process_info;
 			info->pid = (U32)getpid();
 		}
-
+    
 		// Setup Thread Context
 		ThreadContext *tctx = thread_context_alloc();
 		thread_context_select(tctx);
-
+    
 		linux_state.arena = arena_alloc();
 		linux_state.entity_arena = arena_alloc();
 		pthread_mutex_init(&linux_state.entity_mutex, 0);
-
+    
 		// cache default enviroment
 		{
 			U64 env_count = 0;
 			for (; __environ[env_count] != 0; env_count += 1) {}
-
+      
 			char **default_env = push_array(linux_state.arena, char *, env_count+1);
 			for EachIndex(idx, env_count)
 			{
@@ -1030,12 +1065,12 @@ main(int argc, char **argv)
 			linux_state.default_env_count = env_count;
 			linux_state.default_env				= default_env;
 		}
-
+    
 		// grab dynmaically allocated system info
 		{
 			Temp scratch = scratch_begin(0, 0);
 			SystemInfo *info = &linux_state.system_info;
-
+      
 			B32 got_final_result = 0;
 			U8 *buffer = 0;
 			S32 size = 0;
@@ -1051,7 +1086,7 @@ main(int argc, char **argv)
 					break;
 				}
 			}
-
+      
 			if (got_final_result && size > 0)			
 			{
 				info->machine_name.size = size;
@@ -1059,15 +1094,15 @@ main(int argc, char **argv)
 				MemoryCopy(info->machine_name.str, buffer, info->machine_name.size);
 				info->machine_name.str[info->machine_name.size] = 0;
 			}
-
+      
 			scratch_end(scratch);
 		}
-
+    
 		// grab dynamically allocated process info
 		{
 			Temp scratch = scratch_begin(0, 0);
 			ProcessInfo *info = &linux_state.process_info;
-
+      
 			// binary path
 			{
 				B32 got_final_result = 0;
@@ -1084,7 +1119,7 @@ main(int argc, char **argv)
 						break;
 					}
 				}
-
+        
 				// save
 				if (got_final_result && size > 0)
 				{
@@ -1093,12 +1128,12 @@ main(int argc, char **argv)
 					info->binary_path = str8_chop_last_slash(info->binary_file_path);
 				}
 			}
-
+      
 			// grab initial directory
 			{
 				info->initial_path = get_current_path(linux_state.arena);
 			}
-
+      
 			// grab program/user data paths
 			{
 				char *home = getenv("HOME");
@@ -1113,7 +1148,7 @@ main(int argc, char **argv)
 				{
 					info->user_program_config_data_path = str8f(linux_state.arena, "%s/.config", home);
 				}
-
+        
 				if (xdg_cache_home != 0)
 				{
 					info->user_program_cache_data_path = str8_cstring(xdg_cache_home);
@@ -1122,8 +1157,8 @@ main(int argc, char **argv)
 				{
 					info->user_program_cache_data_path = str8f(linux_state.arena, "%s/.cache", home);
 				}
-
-
+        
+        
 				if (xdg_state_home != 0)
 				{
 					info->user_program_logs_data_path = str8_cstring(xdg_state_home);
@@ -1133,10 +1168,10 @@ main(int argc, char **argv)
 					info->user_program_logs_data_path = str8f(linux_state.arena, "%s/.local/state", home);
 				}
 			}
-
+      
 			scratch_end(scratch);
 		}
 	}
-
+  
 	main_thread_base_entry_point(argc, argv);
 }

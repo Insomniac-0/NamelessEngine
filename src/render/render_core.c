@@ -20,12 +20,10 @@ R_HandleIsZero(R_Handle handle)
 }
 
 
-
-
 //~ Batch Type Functions
 
 internal R_BatchList
-r_batch_list_make(U64 instance_size)
+R_BatchListMake(U64 instance_size)
 {
   R_BatchList result = {0};
   result.bytes_per_inst = instance_size;
@@ -33,7 +31,7 @@ r_batch_list_make(U64 instance_size)
 }
 
 internal void * 
-r_batch_list_push_inst(Arena *arena, R_BatchList *list, U64 batch_inst_cap)
+R_BatchListPushInst(Arena *arena, R_BatchList *list, U64 batch_inst_cap)
 {
   void *inst = 0;
   {
@@ -60,7 +58,7 @@ R_BatchListPush(Arena *arena, R_BatchList *list, U64 batch_inst_cap, U64 inst_si
   {
     list->bytes_per_inst = inst_size;
   }
-  return r_batch_list_push_inst(arena, list, batch_inst_cap);
+  return R_BatchListPushInst(arena, list, batch_inst_cap);
 }
 
 internal R_Pass * 

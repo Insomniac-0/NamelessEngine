@@ -379,6 +379,8 @@ typedef S64                 B64;
 typedef float               F32;
 typedef double              F64;
 
+typedef void VoidProc(void);
+
 typedef union U128 U128;
 union U128
 {
@@ -773,6 +775,24 @@ struct DateTime
 };
 
 typedef U64 DenseTime;
+
+
+enum Axis2
+{
+  Axis2_X,
+  Axis2_Y,
+  
+  Axis2_COUNT
+};
+
+enum Axis3
+{
+  Axis3_X,
+  Axis3_Y,
+  Axis3_Z,
+  
+  Axis3_COUNT
+};
 
 
 // Safe Casts

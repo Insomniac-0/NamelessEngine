@@ -2,6 +2,9 @@
 #define COURSE_COMMON_H
 
 
+#define g_hook C_LINKAGE
+
+
 //~ Resource/Asset Types
 // TODO(Seppo): AssetBucket LOL, Just big blob of assets that can be used in a isolated env
 
@@ -13,6 +16,7 @@ typedef U64 AssetID;
 enum
 {
   AID_Cube_OBJ,
+  AID_NonTriCube_OBJ,
   AID_Suzanne_OBJ,
   AID_RetroKeyboard_OBJ,
   AID_RetroGameBoy_OBJ,
@@ -77,8 +81,7 @@ struct AssetLoadFileArray
 typedef struct MeshData MeshData;
 struct MeshData
 {
-  R_Handle vertex_buffer;
-  R_Handle index_buffer;
+  R_Handle mesh;
   R_VertexAttribFlags flags; 
   U64 id;
   
@@ -94,11 +97,6 @@ struct MeshData
     };
     VertexIndexBufferPair vtx_idx_pair;
   };
-  
-  
-  U32 base_vtx;
-  U32 base_idx;
-  U64 idx_count;
 };
 
 
@@ -123,7 +121,8 @@ struct Asset
   };
   union
   {
-    R_Handle r_handle;
+    R_Handle mesh_handle;
+    R_Handle texture_handle;
   };
 };
 
@@ -162,8 +161,6 @@ struct AssetTable
   U64 slots_count;
   AssetSlot *slots;
 };
-
-
 
 typedef struct AssetRegistry AssetRegistry;
 struct AssetRegistry
@@ -227,7 +224,7 @@ typedef struct EntityNode EntityNode;
 struct EntityNode
 {
   EntityNode *next;
-};
+}; 
 
 typedef struct EntityList EntityList;
 struct EntityList
@@ -258,16 +255,9 @@ struct G_State
   Vec2F32 last_mousepos;
   Vec2F32 current_mousepos;
   
-  Vec2F32 last_mb_click_pos;
-  Vec2F32 current_mb_click_pos;
-  B32 mbutton_down[10];
-  
-  
-  Vec2F32 last_viewport_dim;
-  
-  F32 scroll_delta;
-  
   B32 dir_pressed[Dir3_COUNT];
+  
+  U32 mesh_index;
 };
 
 
@@ -311,27 +301,6 @@ typedef struct Scene Scene;
 struct Scene
 {
   
-};
-
-
-//~ Glyph & Font types
-
-
-typedef struct GlyphCoord GlyphCoord;
-struct GlyphCoord
-{
-  Range2F32 range;
-};
-
-typedef struct FontInfo FontInfo;
-struct FontInfo
-{
-  R_Handle atlas;
-  Vec2S32 atlas_size;
-  Vec2S32 glyph_size;
-  GlyphCoord *glyph_table;
-  U8 first_cp;
-  U8 last_cp;
 };
 
 
@@ -400,21 +369,14 @@ struct RectParams
   };
 };
 
+
+
 typedef struct Text2DParams Text2DParams;
 struct Text2DParams
 {
-  FontInfo *info;
+  FNT_FontInfo *info;
   Vec4F32 color;
 };
-
-typedef struct SampleKindNode SampleKindNode;
-struct SampleKindNode
-{
-  SampleKindNode *next;
-  R_Tex2DSampleKind kind;
-};
-
-
 
 
 typedef enum DEBUG_TEXT_SLOT
@@ -439,7 +401,9 @@ global DrawContext *draw_ctx = 0;
 global AssetState *asset_state = 0;
 global AssetRegistry *asset_registry = 0;
 
-global FontInfo *default_font_info = 0;
+global FNT_FontInfo *default_font_info = 0;
+
+
 
 global G_State g_state = {0};
 
@@ -451,6 +415,7 @@ global G_State g_state = {0};
 global AssetLoadFile asset_load_files[AID_COUNT] = 
 {
   { AID_Cube_OBJ, AssetTag_Mesh, str8_lit_comp("Cube"), str8_lit_comp("Cube.obj") },
+  { AID_NonTriCube_OBJ, AssetTag_Mesh, str8_lit_comp("NoTriCube"), str8_lit_comp("NonTriangulatedCube.obj") },
   { AID_Suzanne_OBJ, AssetTag_Mesh, str8_lit_comp("Suzanne"), str8_lit_comp("Suzanne.obj") },
   { AID_RetroKeyboard_OBJ,  AssetTag_Mesh, str8_lit_comp("RetroKeyboard"), str8_lit_comp("RetroKeyboard.obj") },
   { AID_RetroGameBoy_OBJ,  AssetTag_Mesh, str8_lit_comp("RetroGameBoy"), str8_lit_comp("RetroGameBoy.obj") },
@@ -460,7 +425,7 @@ global AssetLoadFile asset_load_files[AID_COUNT] =
 
 
 
-global R_PackedMesh mesh_cache[AID_COUNT] = {0};
+
 
 global Vec2F32 debug_text_slots[5] =
 {
@@ -472,6 +437,31 @@ global Vec2F32 debug_text_slots[5] =
 };
 
 
+
+
+//~ Hot Reloading
+
+
+
+#define GAME_UPDATE(name) void name(G_State *state)
+typedef GAME_UPDATE(Update);
+GAME_UPDATE(UpdateStub)
+{
+  printf("Update STUB\n");
+}
+
+
+typedef struct GameCode GameCode;
+struct GameCode
+{
+  Library game_lib;
+  Update *update;
+  
+};
+
+
+internal GameCode load_game_code(void);
+global GameCode game_code = {0};
 
 
 
@@ -609,10 +599,11 @@ internal MeshData asset_mesh_from_id(AssetID id);
 
 
 
+
 internal void resources_load_mesh_asset(String8 file_name);
 
 
-internal void font_init(FontInfo *default_info);
+internal void font_init(FNT_FontInfo *default_info);
 
 
 //~ Debug helpers
@@ -624,8 +615,7 @@ internal void debug_draw_text_slot_colored(String8 string, S32 slot, Vec4F32 col
 
 //~ Glyph functions
 
-internal FontInfo * font_info_make(Arena* arena,R_Handle atlas, Vec2S32 size, Vec2S32 glyph_size, U8 first_cp, U8 last_cp);
-internal Range2F32 r2f32_from_cp(FontInfo *info, U8 cp);
+
 
 
 

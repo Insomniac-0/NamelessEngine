@@ -3,6 +3,7 @@
 
 
 #include <dirent.h>
+#include <dlfcn.h>
 #include <errno.h>
 #include <execinfo.h>
 #include <features.h>
@@ -41,14 +42,14 @@ typedef struct timespec timespec;
 
 // Linux Call Interuption Retry Helper
 #define LINUX_RETRY_ON_EINTR(expr)						\
-	(__extension__({														\
-	__typeof__(expr) __ret;											\
-	do {																				\
-	__ret = (expr);															\
-	} while ((__ret == -1) && errno == EINTR);	\
-	__ret;																			\
-		}))
-	
+(__extension__({														\
+__typeof__(expr) __ret;											\
+do {																				\
+__ret = (expr);															\
+} while ((__ret == -1) && errno == EINTR);	\
+__ret;																			\
+}))
+
 
 
 typedef struct LNX_FileIter LNX_FileIter;
@@ -76,7 +77,7 @@ typedef enum LinuxEntityKind
 	LinuxEntityKind_RWMutex,
 	LinuxEntityKind_ConditionVariable,
 	LinuxEntityKind_Barrier,
-
+  
 	LinuxEntityKind_COUNT,
 } LinuxEntityKind;
 

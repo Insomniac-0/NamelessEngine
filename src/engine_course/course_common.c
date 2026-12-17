@@ -67,6 +67,7 @@ asset_registry_init()
   }
   
   asset_registry = registry;
+  scratch_end(scratch);
 }
 
 internal String8
@@ -196,14 +197,15 @@ course_common_init(CmdLine  *cmdline)
   String8 fa_data = data_from_resource_filename(str8_lit("RobotoMono-FontAtlas.png"), AssetTag_Texture2D);
   U8 *fa_loaded = stbi_load_from_memory((U8 *)fa_data.str, (S32)fa_data.size, &fa_size.x, &fa_size.y, &fa_channels, 4);
   
-  R_Handle font_atlas = r_tex2d_alloc(fa_size, R_Tex2DFormat_RGBA8, fa_loaded);
+  R_Handle font_atlas = R_Tex2DAlloc(fa_size, R_Tex2DFormat_RGBA8, fa_loaded);
   Vec2S32 glyph_size = {16, 16};
-  FontInfo *font_info = font_info_make(asset_state->arena, font_atlas, fa_size, glyph_size, 32, 126);
+  FNT_FontInfo *font_info = FNT_FontInfoMake(asset_state->arena, font_atlas, fa_size, glyph_size, 32, 126);
   font_init(font_info);
+  
   
   //~ Shader setup
   {
-    // UI Shader
+    //- UI Shader 
     {
       String8 ui_vert_glsl = data_from_resource_filename(str8_lit("ui_vert.glsl"), AssetTag_Shader);
       String8 ui_frag_glsl = data_from_resource_filename(str8_lit("ui_frag.glsl"), AssetTag_Shader);
@@ -223,7 +225,7 @@ course_common_init(CmdLine  *cmdline)
       
     }
     
-    // Geo3D Shader
+    //- Geo3D Shader 
     {
       String8 geo3d_vert_glsl = data_from_resource_filename(str8_lit("geo3d_vert.glsl"), AssetTag_Shader);
       String8 geo3d_frag_glsl = data_from_resource_filename(str8_lit("geo3d_frag.glsl"), AssetTag_Shader);
@@ -240,20 +242,40 @@ course_common_init(CmdLine  *cmdline)
       GLuint program = ogl_make_program(shaders, 2);
       r_ogl_state->shaders[R_PassKind_Geo3D] = program;
     }
+    
+    
+    //- TileGrid3D Shader 
+    {
+      String8 tilegrid3d_vert_glsl = data_from_resource_filename(str8_lit("tilegrid3d_vert.glsl"), AssetTag_Shader);
+      String8 tilegrid3d_frag_glsl = data_from_resource_filename(str8_lit("tilegrid3d_frag.glsl"), AssetTag_Shader);
+      
+      GLuint vshad = ogl_make_shader(tilegrid3d_vert_glsl, GL_VERTEX_SHADER);
+      GLuint fshad = ogl_make_shader(tilegrid3d_frag_glsl, GL_FRAGMENT_SHADER);
+      
+      GLuint shaders[2] =
+      {
+        vshad,
+        fshad
+      };
+      
+      GLuint program = ogl_make_program(shaders, 2);
+      r_ogl_state->shaders[R_PassKind_TileGrid3D] = program;
+    }
   }
   
   
   
-  DrawInit();
+  D_Init();
 }
 
 //~ Draw 3D
 
 internal void
-debug_render_mesh_from_name(String8 name, Vec3F32 position, Vec3F32 scale)
+debug_draw_mesh_from_name(String8 name, Vec3F32 position, Vec3F32 scale)
 {
   AssetID id = asset_id_from_name(name);
-  MeshData mesh = asset_mesh_from_id(id);
+  Asset asset = asset_from_asset_id(id);
+  R_OGL_Mesh3D *mesh = r_ogl_mesh3d_from_handle(asset.mesh_handle);
   
   if (MemoryIsZeroStruct(&mesh)) return;
   
@@ -319,10 +341,10 @@ debug_render_mesh_from_name(String8 name, Vec3F32 position, Vec3F32 scale)
   
   
   glDrawElementsBaseVertex(GL_TRIANGLES,
-                           mesh.idx_count,
+                           mesh->idx_count,
                            GL_UNSIGNED_INT, 
-                           (void*)(sizeof(U32)*mesh.base_idx),
-                           mesh.base_vtx);
+                           (void*)(sizeof(U32)*mesh->base_idx),
+                           mesh->base_vtx);
 }
 
 
@@ -337,7 +359,7 @@ DrawInit(void)
   state->arena = arena;
   U32 white_data = 0xffffffff;
   Vec2S32 size = { 1, 1 };
-  state->white_texture = r_tex2d_alloc(size, R_Tex2DFormat_RGBA8, &white_data);
+  state->white_texture = R_Tex2DAlloc(size, R_Tex2DFormat_RGBA8, &white_data);
   draw_state = state;
   
   Arena *ctx_arena = arena_alloc();
@@ -349,7 +371,7 @@ DrawInit(void)
 }
 
 internal void
-font_init(FontInfo *default_font)
+font_init(FNT_FontInfo *default_font)
 {
   default_font_info = default_font;
 }
@@ -438,11 +460,11 @@ DrawRect2D_(Range2F32 rect, RectParams *p)
     group->params.texture = texture;
     group->params.texture_sample_kind = R_Tex2DSampleKind_Nearest;
     group->params.clip = R2F32P(0, 0, 0, 0);
-    group->params.transparancy = 0.0f;
-    group->batches = r_batch_list_make(sizeof(R_Rect2DInst));
+    group->params.transparency = 0.0f;
+    group->batches = R_BatchListMake(sizeof(R_Rect2DInst));
     
   }
-  R_Rect2DInst *inst = r_batch_list_push_inst(arena, &group->batches, 256);
+  R_Rect2DInst *inst = R_BatchListPushInst(arena, &group->batches, 256);
   inst->dst_rect = rect;
   inst->src_rect = p->src_rect;
   inst->colors[0] = p->color;
@@ -470,7 +492,7 @@ DrawText2D_(Vec2F32 pos, String8 string, Text2DParams *p)
   U8 *cp = &string.str[0];
   for (U32 i = 0; i < string.size; i += 1)
   {
-    Range2F32 src = r2f32_from_cp(p->info, *cp);
+    Range2F32 src = FNT_R2F32FromCP(p->info, *cp);
     cp += 1;
     Vec2F32 dim = Dim2F32(src);
     Range2F32 dst = R2F32Rect(trail.x, trail.y, dim.x, dim.y);
@@ -504,14 +526,14 @@ debug_draw_text_slot(String8 string, S32 slot)
 {
   slot = Clamp(0, slot, DEBUG_TEXT_SLOT_MAX);
   Vec2F32 pos = debug_text_slots[slot];
-  DrawText2D(pos, string);
+  D_PushText2D(pos, string);
 }
 
 internal void debug_draw_text_slot_colored(String8 string, S32 slot, Vec4F32 color)
 {
   slot = Clamp(0, slot, DEBUG_TEXT_SLOT_MAX);
   Vec2F32 pos = debug_text_slots[slot];
-  DrawText2D(pos, string, .color = color);
+  D_PushText2D(pos, string, .color = color);
 }
 
 
@@ -556,9 +578,18 @@ KeyEvent(SDL_Keycode key, SDL_Keymod mod, bool down)
 		{
 			quit = 1;
 		}break;
+    
+    case SDLK_F1:
+    {
+      if (down) g_state.mesh_index = MOD(g_state.mesh_index+1, AID_COUNT);
+    }break;
+    case SDLK_F2:
+    {
+      if (down) game_code = load_game_code();
+    }break;
     case SDLK_F4:
     {
-      if (!down) { debug_toggle_wireframe(); }
+      if (down) { debug_toggle_wireframe(); }
     }break;
 	}
 } 
@@ -570,16 +601,10 @@ MouseMotionEvent(F32 x, F32 y)
   g_state.current_mousepos.y = y;
 }
 
-internal void
-MouseButtonEvent(F32 x, F32 y, B32 down, U8 button)
-{
-  g_state.current_mb_click_pos = V2F32(x, y);
-  g_state.mbutton_down[button] = down ? 1 : 0;
-}
-
 
 //~ Glyph & Font functios
 
+#if 0
 internal FontInfo * 
 font_info_make(Arena* arena, R_Handle atlas, Vec2S32 size, Vec2S32 glyph_size, U8 first_cp, U8 last_cp)
 {
@@ -631,12 +656,16 @@ font_info_make(Arena* arena, R_Handle atlas, Vec2S32 size, Vec2S32 glyph_size, U
   return info;
 }
 
+
+
 internal Range2F32 
 r2f32_from_cp(FontInfo *info, U8 cp)
 {
   cp = Clamp(info->first_cp, cp, info->last_cp);
   return info->glyph_table[cp].range;
 }
+
+#endif
 
 
 internal VertexIndexBufferPair 
@@ -647,8 +676,19 @@ vtx_idx_buffer_pair_from_obj_mesh_info(Arena *arena, OBJ_MeshInfo *info)
   VertexArray vertex_array = {0};
   U32Array index_array = {0};
   
-  vertex_array.v = push_array(scratch.arena, Vertex, info->index_count);
-  index_array.v = push_array(scratch.arena, U32, info->index_count);
+  
+  U64 adjusted_idx_count = 0;
+  
+  
+  for (U32 i = 0; i < info->face_count; i += 1)
+  {
+    U32 n = info->faces[i];
+    U32 tris = n - 2;
+    adjusted_idx_count += 3 * tris;
+  }
+  
+  vertex_array.v = push_array(scratch.arena, Vertex, adjusted_idx_count);
+  index_array.v = push_array(scratch.arena, U32, adjusted_idx_count);
   
   Vertex *vtx = vertex_array.v;
   U32 *idx = index_array.v;
@@ -716,68 +756,136 @@ vtx_idx_buffer_pair_from_obj_mesh_info(Arena *arena, OBJ_MeshInfo *info)
       texcoords[toff] = st;
       toff += 1;
     }
-    
     U32 voff = 0;
-    for (U32 i = 0; i < info->index_count; i += 1)
+#if 0
+    //- OLD 
     {
-      Vertex v = {0};
-      
-      U32 p = info->indices[i].p;
-      U32 t = info->indices[i].t;
-      U32 n = info->indices[i].n;
-      
-      
-      //fprintf(stderr, "%u/%u/%u\n", p, t, n);
-      v.position = positions[p];
-      v.normal = normals[n];
-      v.st = texcoords[t];
-      
-      B32 dup_found = 0;
-      U32 dup_idx = 0;
-      for (U32 j = 0; j < voff; j += 1)
+      voff = 0;
+      for (U32 i = 0; i < info->index_count; i += 1)
       {
-        if (vtx[j].position.x == v.position.x &&
-            vtx[j].position.y == v.position.y &&
-            vtx[j].position.z == v.position.z &&
-            vtx[j].normal.x == v.normal.x &&
-            vtx[j].normal.y == v.normal.y &&
-            vtx[j].normal.z == v.normal.z &&
-            vtx[j].st.s == v.st.s &&
-            vtx[j].st.t == v.st.t)
-        {
-          dup_idx = j;
-          dup_found = 1;
-          break;
-        }
-      }
-      
-      if (dup_found)
-      {
-        idx[i] = dup_idx;
-      }
-      else
-      {
-        vtx[voff] = v;
-        idx[i] = voff;
-        voff += 1;
-      }
-    }
-    
-    U32 ioff = 0;
-    for (U32 i = 0; i < info->face_count; i += 1)
-    {
-      for (U32 j = 1; j < info->faces[i] - 1; j += 1)
-      {
+        Vertex v = {0};
         
+        U32 p = info->indices[i].p;
+        U32 t = info->indices[i].t;
+        U32 n = info->indices[i].n;
+        
+        
+        //fprintf(stderr, "%u/%u/%u\n", p, t, n);
+        v.position = positions[p];
+        v.normal = normals[n];
+        v.st = texcoords[t];
+        
+        B32 dup_found = 0;
+        U32 dup_idx = 0;
+        for (U32 j = 0; j < voff; j += 1)
+        {
+          if (vtx[j].position.x == v.position.x &&
+              vtx[j].position.y == v.position.y &&
+              vtx[j].position.z == v.position.z &&
+              vtx[j].normal.x == v.normal.x &&
+              vtx[j].normal.y == v.normal.y &&
+              vtx[j].normal.z == v.normal.z &&
+              vtx[j].st.s == v.st.s &&
+              vtx[j].st.t == v.st.t)
+          {
+            dup_idx = j;
+            dup_found = 1;
+            break;
+          }
+        }
+        
+        if (dup_found)
+        {
+          idx[i] = dup_idx;
+        }
+        else
+        {
+          vtx[voff] = v;
+          idx[i] = voff;
+          voff += 1;
+        }
       }
     }
     
     for (U32 i = 0; i < info->index_count; i += 3)
     {
-      
       Swap(U32, idx[i+1], idx[i+2]);
+    }
+#else
+    //- NEW 
+    {
+      U32 base_idx = 0;
+      U32 ioff = 0;
+      voff = 0;
+      for (U32 i = 0; i < info->face_count; i += 1)
+      {
+        for (U32 j = 1; j < info->faces[i] - 1; j += 1)
+        {
+          
+          OBJ_Index adjusted_indices[3] = 
+          {
+            info->indices[base_idx+0],
+            info->indices[base_idx+j+1],
+            info->indices[base_idx+j],
+          };
+          
+          
+          
+          for (U32 k = 0; k < 3; k += 1)
+          {
+            Vertex v = {0};
+            
+            U32 p = adjusted_indices[k].p;
+            U32 t = adjusted_indices[k].t;
+            U32 n = adjusted_indices[k].n;
+            
+            v.position = positions[p];
+            v.normal = normals[n];
+            v.st = texcoords[t];
+            
+            B32 dup_found = 0;
+            U32 dup_idx = 0;
+            for (U32 e = 0; e < voff; e += 1)
+            {
+              if (vtx[e].position.x == v.position.x &&
+                  vtx[e].position.y == v.position.y &&
+                  vtx[e].position.z == v.position.z &&
+                  vtx[e].normal.x == v.normal.x &&
+                  vtx[e].normal.y == v.normal.y &&
+                  vtx[e].normal.z == v.normal.z &&
+                  vtx[e].st.s == v.st.s &&
+                  vtx[e].st.t == v.st.t)
+              {
+                dup_idx = e;
+                dup_found = 1;
+                break;
+              }
+            }
+            
+            if (dup_found)
+            {
+              idx[ioff] = dup_idx;
+              ioff += 1;
+            }
+            else
+            {
+              vtx[voff] = v;
+              idx[ioff] = voff;
+              ioff += 1;
+              voff += 1;
+            }
+          }
+        }
+        
+        base_idx += info->faces[i];
+      }
       
     }
+#endif
+    
+    
+    
+    
     
     vertex_array.count = voff;
     index_array.count = info->index_count;
@@ -785,17 +893,38 @@ vtx_idx_buffer_pair_from_obj_mesh_info(Arena *arena, OBJ_MeshInfo *info)
     vtx_idx_pair.vertices.v = push_array_no_zero(arena, Vertex, voff);
     vtx_idx_pair.vertices.count = voff;
     
-    vtx_idx_pair.indices.v = push_array_no_zero(arena, U32, info->index_count);
-    vtx_idx_pair.indices.count = info->index_count;
+    vtx_idx_pair.indices.v = push_array_no_zero(arena, U32, adjusted_idx_count);
+    vtx_idx_pair.indices.count = adjusted_idx_count;
     
     MemoryCopy(vtx_idx_pair.vertices.v, vtx, vtx_idx_pair.vertices.count * sizeof(Vertex));
     MemoryCopy(vtx_idx_pair.indices.v, idx, vtx_idx_pair.indices.count * sizeof(U32));
   }
-  
   
   return vtx_idx_pair;
 }
 
 
 
-
+//~ Hot Reloading
+internal GameCode
+load_game_code(void)
+{
+  Temp scratch = scratch_begin(0, 0);
+  String8 path = str8f(scratch.arena, "%S/game.so", get_process_info()->binary_path);
+  
+  GameCode result = {0};
+  
+  
+  result.update = (Update *)UpdateStub;
+  
+  Library game_lib = library_open(path);
+  if (!MemoryIsZeroStruct(&game_lib))
+  {
+    result.update = (Update *)library_load_proc(game_lib, str8_lit("Update"));
+    result.game_lib = game_lib;
+  }
+  
+  
+  scratch_end(scratch);
+  return result;
+}

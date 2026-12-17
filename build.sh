@@ -81,15 +81,19 @@ cd build
 # Metaprogram
 if [[ "${metagen:-0}" == "1" ]]; then didbuild=1 && $compiler $cc_debug ../src/metagen/metagen_main.c $cc_link -o my_metagen; fi
 
+# GameDLL
+if [[ "${game:-0}" == "1" ]]; then didbuild=1 && $compile ../src/engine_course/game.c $cc_link -shared $cc_link_dll  $cc_glew $cc_render -o game.so; fi
+
 # Scratch Targets
-if [[ "${scratch:-0}" == "1" ]]; then didbuild=1 && $compile ../src/scratch/obj_loader_scratch.c $cc_link $cc_sdl $cc_glew $cc_render -o scratch; fi
+if [[ "${scratch:-0}" == "1" ]]; then didbuild=1 && $compile ../src/scratch/scenes_scratch.c $cc_link $cc_sdl $cc_glew $cc_render -o scratch; fi
+if [[ "${scratch_obj:-0}" == "1" ]]; then didbuild=1 && $compile ../src/scratch/obj_loader_scratch.c $cc_link $cc_sdl $cc_glew $cc_render -o scratch_obj; fi
 
 
 # Engine Assignments
-if [[ "${week1:-0}"				== "1" ]]; then didbuild=1 && $compile ../src/engine_course/week1/week1_main.c $cc_link $cc_glfw $cc_glew $cc_render -o week1; fi
-if [[ "${week2:-0}"				== "1" ]]; then didbuild=1 && $compile ../src/engine_course/week2/week2_main.c $cc_link $cc_glfw $cc_glew $cc_render -o week2; fi
-if [[ "${week3:-0}"				== "1" ]]; then didbuild=1 && $compile ../src/engine_course/week3/week3_main.c $cc_link $cc_sdl $cc_glew $cc_render -o week3; fi
-if [[ "${week4:-0}"				== "1" ]]; then didbuild=1 && $compile ../src/engine_course/week4/week4_main.c $cc_link $cc_sdl $cc_glew $cc_render -o week4; fi
+if [[ "${week1:-0}"  == "1" ]]; then didbuild=1 && $compile ../src/engine_course/week1/week1_main.c $cc_link $cc_glfw $cc_glew $cc_render -o week1; fi
+if [[ "${week2:-0}"  == "1" ]]; then didbuild=1 && $compile ../src/engine_course/week2/week2_main.c $cc_link $cc_glfw $cc_glew $cc_render -o week2; fi
+if [[ "${week3:-0}"  == "1" ]]; then didbuild=1 && $compile ../src/engine_course/week3/week3_main.c $cc_link $cc_sdl $cc_glew $cc_render -o week3; fi
+if [[ "${week4:-0}"  == "1" ]]; then didbuild=1 && $compile ../src/engine_course/week4/week4_main.c $cc_link $cc_sdl $cc_glew $cc_render -o week4; fi
 
 # Targets
 if [[ "${dmb:-0}"					== "1" ]]; then didbuild=1 && $compile ../src/dmb/dmb_main.c $cc_link -o dmb; fi
